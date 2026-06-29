@@ -1,0 +1,41 @@
+{
+  "scenario_name": "CONTESTED LITTORAL \u2014 Decisive Action Surge",
+  "current_date": "2026-06-29",
+  "history_days": 120,
+  "horizon_days": 60,
+  "phases": [
+    {
+      "name": "Shaping / Build-up",
+      "rel_start": 0,
+      "rel_end": 9,
+      "tempo": "MED"
+    },
+    {
+      "name": "Decisive Action SURGE",
+      "rel_start": 10,
+      "rel_end": 25,
+      "tempo": "SURGE"
+    },
+    {
+      "name": "Sustained Ops",
+      "rel_start": 26,
+      "rel_end": 40,
+      "tempo": "HIGH"
+    },
+    {
+      "name": "Consolidation",
+      "rel_start": 41,
+      "rel_end": 59,
+      "tempo": "MED"
+    }
+  ],
+  "optempo_multipliers": {
+    "LOW": 0.4,
+    "MED": 1.0,
+    "HIGH": 1.5,
+    "SURGE": 2.0
+  },
+  "n_platform_types": 10,
+  "n_part_lines": 50,
+  "total_assets": 115
+}

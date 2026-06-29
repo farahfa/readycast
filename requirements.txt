@@ -1,0 +1,11 @@
+# READYCAST — local run (engine + API + co-pilot)
+# Engine + synthetic data
+numpy>=1.26
+pandas>=2.0
+# Partner API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+mangum>=0.17
+pydantic>=2.0
+# AWS (Bedrock co-pilot, S3 bundle)
+boto3>=1.34

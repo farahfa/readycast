@@ -1,0 +1,35 @@
+[
+  {
+    "node_id": "FOB_FALCON",
+    "name": "FOB Falcon (forward land base)",
+    "role": "forward",
+    "lat": 33.51,
+    "lon": 44.36,
+    "storage_capacity_kg": 9000,
+    "climate": "desert",
+    "connectivity": "DDIL",
+    "link_uptime_pct": 0.35
+  },
+  {
+    "node_id": "FARP_TALON",
+    "name": "FARP Talon (forward arming/refuel point)",
+    "role": "forward",
+    "lat": 33.78,
+    "lon": 44.05,
+    "storage_capacity_kg": 4000,
+    "climate": "desert",
+    "connectivity": "LIMITED",
+    "link_uptime_pct": 0.6
+  },
+  {
+    "node_id": "CAMP_ANCHOR",
+    "name": "Camp Anchor (sea base / main support)",
+    "role": "main",
+    "lat": 29.38,
+    "lon": 47.99,
+    "storage_capacity_kg": 60000,
+    "climate": "coastal",
+    "connectivity": "GOOD",
+    "link_uptime_pct": 0.98
+  }
+]

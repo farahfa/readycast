@@ -1,0 +1,49 @@
+{
+  "RecipeFormatVersion": "2020-01-25",
+  "ComponentName": "com.readycast.forecast",
+  "ComponentVersion": "1.0.0",
+  "ComponentDescription": "READYCAST edge forecast core. Runs reliability-based parts demand forecasting and pre-positioning on a forward tactical node, with store-and-forward sync to the cloud. Operates fully when disconnected (DDIL).",
+  "ComponentPublisher": "READYCAST",
+  "ComponentConfiguration": {
+    "DefaultConfiguration": {
+      "EdgeNode": "FOB_FALCON",
+      "DataDir": "/greengrass/v2/work/com.readycast.forecast/data",
+      "SpoolDir": "/greengrass/v2/work/com.readycast.forecast/spool",
+      "CloudApi": "",
+      "RunIntervalSeconds": "3600"
+    }
+  },
+  "ComponentDependencies": {
+    "aws.greengrass.TokenExchangeService": {
+      "VersionRequirement": ">=2.0.0",
+      "DependencyType": "HARD"
+    }
+  },
+  "Manifests": [
+    {
+      "Platform": { "os": "linux" },
+      "Lifecycle": {
+        "Install": {
+          "RequiresPrivilege": false,
+          "Script": "python3 -m pip install --user -r {artifacts:decompressedPath}/readycast/requirements-edge.txt"
+        },
+        "Run": {
+          "RequiresPrivilege": false,
+          "Setenv": {
+            "READYCAST_EDGE_NODE": "{configuration:/EdgeNode}",
+            "READYCAST_DATA_DIR": "{configuration:/DataDir}",
+            "READYCAST_SPOOL": "{configuration:/SpoolDir}",
+            "READYCAST_CLOUD_API": "{configuration:/CloudApi}"
+          },
+          "Script": "python3 {artifacts:decompressedPath}/readycast/edge/edge_runner.py"
+        }
+      },
+      "Artifacts": [
+        {
+          "URI": "s3://BUCKET_PLACEHOLDER/artifacts/com.readycast.forecast/1.0.0/readycast.zip",
+          "Unarchive": "ZIP"
+        }
+      ]
+    }
+  ]
+}

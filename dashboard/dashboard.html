@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>READYCAST — Logistics Common Operating Picture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A1120; --bg2:#0C1428; --panel:#101C38; --panel2:#152442;
+    --line:#22365c; --line-soft:#1a2947;
+    --ink:#E7EEFA; --ink-dim:#93A6C7; --ink-faint:#5e7398;
+    --green:#34D399; --amber:#F4B740; --red:#FB5E54; --cyan:#46C9E5;
+    --muted:#6b7fa3;
+    --font-display:'Saira Condensed','Oswald','Arial Narrow',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --radius:4px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 78% 8%, #122144 0%, rgba(18,33,68,0) 60%),
+      radial-gradient(900px 600px at 12% 92%, #0d1a36 0%, rgba(13,26,54,0) 55%),
+      var(--bg);
+    color:var(--ink); font-family:var(--font-body);
+    font-size:14px; line-height:1.45; letter-spacing:.1px;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* faint grid substrate, like a map overlay */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:46px 46px; opacity:.16;
+    mask-image:radial-gradient(circle at 50% 40%, #000 55%, transparent 100%);
+  }
+  .wrap{position:relative; z-index:1; max-width:1480px; margin:0 auto; padding:16px 20px 40px}
+
+  /* ---- eyebrow / label system (stencil) ---- */
+  .eyebrow{
+    font-family:var(--font-display); text-transform:uppercase;
+    letter-spacing:.22em; font-weight:600; font-size:11px; color:var(--ink-faint);
+  }
+  .mono{font-family:var(--font-mono)}
+  .dim{color:var(--ink-dim)} .faint{color:var(--ink-faint)}
+
+  /* ---- top status bar ---- */
+  .statusbar{
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:linear-gradient(180deg, var(--panel2), var(--panel));
+    padding:12px 16px;
+  }
+  .brand{display:flex; align-items:baseline; gap:12px}
+  .brand .logo{
+    font-family:var(--font-display); font-weight:700; font-size:26px;
+    letter-spacing:.16em; color:var(--ink);
+  }
+  .brand .logo b{color:var(--cyan); font-weight:700}
+  .brand .tag{font-size:11px; color:var(--ink-faint); letter-spacing:.04em; max-width:200px}
+  .mission{
+    border-left:1px solid var(--line); padding-left:18px; min-width:230px;
+  }
+  .mission .name{font-family:var(--font-display); text-transform:uppercase;
+    letter-spacing:.1em; font-weight:600; font-size:16px; color:var(--ink)}
+  .mission .sub{font-size:11px; color:var(--ink-dim)}
+  .statusbar .spacer{flex:1}
+  .dtg{ text-align:right }
+  .dtg .k{font-size:10px; letter-spacing:.18em} 
+  .dtg .v{font-family:var(--font-mono); font-size:13px; color:var(--ink)}
+  .redcon{
+    display:flex; align-items:center; gap:9px; padding:7px 13px;
+    border:1px solid var(--red); border-radius:var(--radius);
+    background:rgba(251,94,84,.10);
+  }
+  .redcon .dot{width:9px;height:9px;border-radius:50%;background:var(--red);
+    box-shadow:0 0 0 0 rgba(251,94,84,.6); animation:pulse 2.2s infinite}
+  .redcon .t{font-family:var(--font-display); text-transform:uppercase;
+    letter-spacing:.14em; font-weight:600; font-size:13px; color:var(--red)}
+
+  /* ---- metric strip ---- */
+  .metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px}
+  .metric{
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--panel); padding:13px 15px; position:relative; overflow:hidden;
+  }
+  .metric::after{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--cyan)}
+  .metric.good::after{background:var(--green)} .metric.warn::after{background:var(--amber)}
+  .metric .k{font-size:10px; letter-spacing:.16em} 
+  .metric .v{font-family:var(--font-display); font-weight:700; font-size:30px;
+    line-height:1.05; margin-top:4px; letter-spacing:.01em}
+  .metric .v small{font-size:15px; color:var(--ink-dim); font-weight:500}
+  .metric .note{font-size:11px; color:var(--ink-dim); margin-top:3px}
+  .metric .v .up{color:var(--green)} .metric .v .down{color:var(--cyan)}
+
+  /* ---- main grid ---- */
+  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:12px; margin-top:12px}
+  .card{
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:linear-gradient(180deg, var(--panel) 0%, #0e1a34 100%);
+    padding:14px 16px; min-width:0;
+  }
+  .card > .head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+  .card .title{font-family:var(--font-display); text-transform:uppercase;
+    letter-spacing:.14em; font-weight:600; font-size:14px; color:var(--ink)}
+  .card .hint{font-size:11px; color:var(--ink-faint)}
+
+  .col-map{grid-column:span 8} .col-side{grid-column:span 4}
+  .col-4{grid-column:span 4} .col-12{grid-column:span 12}
+
+  /* ---- theater map ---- */
+  #map{width:100%; height:auto; display:block; border-radius:3px;
+    background:radial-gradient(120% 100% at 80% 95%, #0c1d3a 0%, #0a1426 70%)}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-size:11px; color:var(--ink-dim)}
+  .legend i{display:inline-block; width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+  /* ---- co-pilot ---- */
+  .copilot{display:flex; flex-direction:column; height:100%}
+  .badge{font-size:10px; letter-spacing:.12em; padding:3px 8px; border-radius:20px;
+    border:1px solid var(--line); color:var(--ink-dim); font-family:var(--font-mono)}
+  .badge.live{color:var(--green); border-color:rgba(52,211,153,.5)}
+  .chat{flex:1; overflow:auto; display:flex; flex-direction:column; gap:9px;
+    padding:4px 2px 4px 0; min-height:230px; max-height:340px}
+  .msg{padding:9px 12px; border-radius:8px; max-width:92%; font-size:13px; white-space:pre-line}
+  .msg.u{align-self:flex-end; background:var(--panel2); border:1px solid var(--line)}
+  .msg.a{align-self:flex-start; background:rgba(70,201,229,.07);
+    border:1px solid rgba(70,201,229,.28)}
+  .msg.a .src{display:block; font-family:var(--font-mono); font-size:10px;
+    letter-spacing:.06em; color:var(--ink-faint); margin-bottom:4px}
+  .chips{display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 8px}
+  .chip{font-size:11.5px; color:var(--ink-dim); border:1px solid var(--line);
+    background:var(--bg2); border-radius:20px; padding:6px 11px; cursor:pointer; transition:.15s}
+  .chip:hover{border-color:var(--cyan); color:var(--ink)}
+  .ask{display:flex; gap:8px}
+  .ask input{flex:1; background:var(--bg); border:1px solid var(--line); color:var(--ink);
+    border-radius:var(--radius); padding:10px 12px; font-family:var(--font-body); font-size:13px}
+  .ask input:focus{outline:none; border-color:var(--cyan)}
+  .ask button{background:var(--cyan); color:#04222b; border:none; border-radius:var(--radius);
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:.1em;
+    font-weight:700; font-size:13px; padding:0 16px; cursor:pointer}
+  .ask button:hover{filter:brightness(1.08)}
+
+  /* readout list */
+  .readout{margin-top:14px; border-top:1px solid var(--line-soft); padding-top:12px}
+  .ro-row{display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:6px 0; border-bottom:1px solid var(--line-soft); font-size:12.5px}
+  .ro-row:last-child{border-bottom:none}
+  .ro-row .l{color:var(--ink-dim)} .ro-row .r{font-family:var(--font-mono); color:var(--ink)}
+
+  /* charts */
+  .chart{width:100%; height:auto; display:block}
+  .callout{font-size:11px; color:var(--ink-dim); margin-top:8px}
+  .callout b{color:var(--cyan); font-weight:600}
+
+  /* readiness platform bars */
+  .pbars{margin-top:12px; display:flex; flex-direction:column; gap:7px}
+  .pbar{display:grid; grid-template-columns:130px 1fr 42px; align-items:center; gap:9px; font-size:12px}
+  .pbar .nm{color:var(--ink-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pbar .track{height:9px; background:var(--bg); border-radius:5px; overflow:hidden; position:relative}
+  .pbar .fill{height:100%; border-radius:5px}
+  .pbar .pc{font-family:var(--font-mono); text-align:right}
+
+  /* risk heatmap */
+  .heat{display:grid; grid-template-columns:repeat(10,1fr); gap:5px; margin-bottom:4px}
+  .cell{aspect-ratio:1; border-radius:2px; position:relative; cursor:default;
+    border:1px solid rgba(255,255,255,.04)}
+  .cell:hover{outline:1.5px solid var(--ink)}
+  .heat-legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:11px; color:var(--ink-dim)}
+  .tip{position:fixed; z-index:50; pointer-events:none; background:#06101f; border:1px solid var(--line);
+    border-radius:5px; padding:8px 10px; font-size:11.5px; max-width:240px; display:none;
+    box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .tip .nm{font-family:var(--font-display); letter-spacing:.06em; text-transform:uppercase; font-size:12px}
+  .tip .meta{font-family:var(--font-mono); color:var(--ink-dim); margin-top:3px}
+
+  /* prepo table */
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  thead th{font-family:var(--font-display); text-transform:uppercase; letter-spacing:.1em;
+    font-weight:600; font-size:11px; color:var(--ink-faint); text-align:left;
+    padding:8px 10px; border-bottom:1px solid var(--line)}
+  tbody td{padding:9px 10px; border-bottom:1px solid var(--line-soft); vertical-align:middle}
+  tbody tr:hover{background:rgba(70,201,229,.04)}
+  td.num,th.num{text-align:right; font-family:var(--font-mono)}
+  .pill{font-family:var(--font-display); text-transform:uppercase; letter-spacing:.08em;
+    font-weight:600; font-size:10.5px; padding:3px 8px; border-radius:3px; white-space:nowrap}
+  .pill.CRITICAL{color:var(--red); background:rgba(251,94,84,.12); border:1px solid rgba(251,94,84,.4)}
+  .pill.HIGH{color:var(--amber); background:rgba(244,183,64,.12); border:1px solid rgba(244,183,64,.4)}
+  .pill.MEDIUM{color:#d7e36b; background:rgba(215,227,107,.1); border:1px solid rgba(215,227,107,.35)}
+  .pill.LOW{color:var(--ink-dim); background:rgba(147,166,199,.08); border:1px solid var(--line)}
+  .route{font-family:var(--font-mono); color:var(--ink-dim)}
+  .route b{color:var(--ink)}
+  .foot{margin-top:10px; font-size:11px; color:var(--ink-faint)}
+
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(251,94,84,.55)}70%{box-shadow:0 0 0 9px rgba(251,94,84,0)}100%{box-shadow:0 0 0 0 rgba(251,94,84,0)}}
+  @keyframes flow{to{stroke-dashoffset:-28}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* responsive */
+  @media (max-width:1080px){
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .col-map,.col-side,.col-4{grid-column:span 12}
+    .chat{max-height:300px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important}
+    .route-flow{stroke-dashoffset:0 !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- STATUS BAR -->
+  <div class="statusbar">
+    <div class="brand">
+      <span class="logo">READY<b>CAST</b></span>
+      <span class="tag">Predict the failure. Pre-position the part. Preserve the mission.</span>
+    </div>
+    <div class="mission">
+      <div class="name" id="mission-name">—</div>
+      <div class="sub mono" id="mission-sub">—</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="dtg">
+      <div class="k eyebrow">As Of (DTG)</div>
+      <div class="v" id="dtg">—</div>
+    </div>
+    <div class="redcon" title="Readiness condition: forward combat element at risk">
+      <span class="dot"></span><span class="t" id="redcon">REDCON 2</span>
+    </div>
+  </div>
+
+  <!-- METRIC STRIP -->
+  <div class="metrics" id="metrics"></div>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+
+    <!-- THEATER MAP (hero / signature) -->
+    <div class="card col-map">
+      <div class="head">
+        <span class="title">Theater — Logistics Common Operating Picture</span>
+        <span class="hint" id="map-hint">forward / main nodes · supply routes · resupply windows</span>
+      </div>
+      <svg id="map" viewBox="0 0 1000 660" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Theater map"></svg>
+      <div class="legend">
+        <span><i style="background:var(--red)"></i>Critical readiness</span>
+        <span><i style="background:var(--amber)"></i>Degraded</span>
+        <span><i style="background:var(--green)"></i>Mission-capable</span>
+        <span><i style="background:var(--cyan)"></i>Pre-position route</span>
+        <span><i style="background:#3a5a86"></i>Sea base / coastline</span>
+      </div>
+    </div>
+
+    <!-- CO-PILOT -->
+    <div class="card col-side">
+      <div class="head">
+        <span class="title">Logistics Co-Pilot</span>
+        <span class="badge" id="cp-mode">LOCAL</span>
+      </div>
+      <div class="copilot">
+        <div class="chat" id="chat"></div>
+        <div class="chips" id="chips"></div>
+        <div class="ask">
+          <input id="cp-input" placeholder="Ask: what should I pre-position to FOB Falcon?" autocomplete="off" />
+          <button id="cp-send">Send</button>
+        </div>
+        <div class="readout" id="readout"></div>
+      </div>
+    </div>
+
+    <!-- DEMAND FORECAST -->
+    <div class="card col-4">
+      <div class="head"><span class="title">Demand Forecast</span><span class="hint">weekly · all Class IX</span></div>
+      <svg id="chart-demand" class="chart" viewBox="0 0 460 240"></svg>
+      <div class="callout" id="demand-callout"></div>
+    </div>
+
+    <!-- READINESS PROJECTION -->
+    <div class="card col-4">
+      <div class="head"><span class="title">Readiness Projection</span><span class="hint">MAGTF availability · 60-day</span></div>
+      <svg id="chart-ready" class="chart" viewBox="0 0 460 240"></svg>
+      <div class="pbars" id="pbars"></div>
+    </div>
+
+    <!-- RISK HEATMAP -->
+    <div class="card col-4">
+      <div class="head"><span class="title">Parts Risk</span><span class="hint" id="risk-hint">50 lines</span></div>
+      <div class="heat" id="heat"></div>
+      <div class="heat-legend" id="heat-legend"></div>
+    </div>
+
+    <!-- PRE-POSITIONING ORDER -->
+    <div class="card col-12">
+      <div class="head">
+        <span class="title">Pre-Positioning Order</span>
+        <span class="hint" id="prepo-hint">recommended forward movement before the surge</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Priority</th><th class="num">Qty</th><th>Part (NSN)</th><th>Platform</th>
+          <th>Route</th><th>Arrive By</th><th class="num">NMC-Days Avoided</th>
+        </tr></thead>
+        <tbody id="prepo-rows"></tbody>
+      </table>
+      <div class="foot" id="prepo-foot"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+/* ============================================================
+   READYCAST dashboard. DATA is injected at build time; if it's
+   null (template opened directly), we try to fetch the bundle.
+   ============================================================ */
+const DATA = {"scenario":{"scenario_name":"CONTESTED LITTORAL \u2014 Decisive Action Surge","current_date":"2026-06-29","history_days":120,"horizon_days":60,"phases":[{"name":"Shaping / Build-up","rel_start":0,"rel_end":9,"tempo":"MED"},{"name":"Decisive Action SURGE","rel_start":10,"rel_end":25,"tempo":"SURGE"},{"name":"Sustained Ops","rel_start":26,"rel_end":40,"tempo":"HIGH"},{"name":"Consolidation","rel_start":41,"rel_end":59,"tempo":"MED"}],"optempo_multipliers":{"LOW":0.4,"MED":1.0,"HIGH":1.5,"SURGE":2.0},"n_platform_types":10,"n_part_lines":50,"total_assets":115},"nodes":[{"node_id":"FOB_FALCON","name":"FOB Falcon (forward land base)","role":"forward","lat":33.51,"lon":44.36,"storage_capacity_kg":9000,"climate":"desert","connectivity":"DDIL","link_uptime_pct":0.35},{"node_id":"FARP_TALON","name":"FARP Talon (forward arming/refuel point)","role":"forward","lat":33.78,"lon":44.05,"storage_capacity_kg":4000,"climate":"desert","connectivity":"LIMITED","link_uptime_pct":0.6},{"node_id":"CAMP_ANCHOR","name":"Camp Anchor (sea base / main support)","role":"main","lat":29.38,"lon":47.99,"storage_capacity_kg":60000,"climate":"coastal","connectivity":"GOOD","link_uptime_pct":0.98}],"units":[{"unit_id":"GCE","name":"Ground Combat Element (BLT)","node_id":"FOB_FALCON","platforms":["M1A1","LAV25","ACV","JLTV","MTVR","M777"]},{"unit_id":"ACE_FWD","name":"Aviation Combat Element (fwd det)","node_id":"FARP_TALON","platforms":["AH1Z","UH1Y"]},{"unit_id":"ACE_MAIN","name":"Aviation Combat Element (main)","node_id":"CAMP_ANCHOR","platforms":["MV22","CH53E"]}],"aggregate":{"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[77.2,119.2,156.9,146.4,117.7,111.5,78.6,83.2,45.1],"weekly_p90":[227.4,315.1,382.8,367.4,316.2,303.4,225.5,234.3,127.2],"weekly_baseline":[58.6,58.6,58.6,58.6,58.6,58.6,58.6,58.6,33.5],"spike_week":3,"spike_vs_baseline_pct":168},"parts":[{"platform_id":"M1A1","platform_name":"M1A1 Abrams Main Battle Tank","nsn":"2530-01-197-3646","name":"Track Shoe Assembly (T-158)","critical":true,"mtbf_hours":461.9,"lead_time_days":21,"unit_cost_usd":1850,"weight_kg":24.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.18,3.13,3.84,3.52,2.78,2.67,1.66,2.08,1.1],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,9.0,11.1,9.1,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,0.67],"total_mean":23.0,"total_p50":23.0,"total_p90":26.0,"total_baseline":10.0,"peak_week":3},{"platform_id":"M1A1","platform_name":"M1A1 Abrams Main Battle Tank","nsn":"2940-01-454-1578","name":"Engine Air Filter (V-pack)","critical":true,"mtbf_hours":124.5,"lead_time_days":9,"unit_cost_usd":480,"weight_kg":6.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[6.23,10.36,13.41,12.56,10.03,9.53,6.63,7.08,3.86],"weekly_p50":[7.0,10.0,14.0,11.0,7.0,7.0,7.0,7.0,4.0],"weekly_p90":[14.0,21.0,26.1,25.0,21.0,20.0,14.0,14.0,8.0],"weekly_baseline":[4.67,4.67,4.67,4.67,4.67,4.67,4.67,4.67,2.67],"total_mean":79.7,"total_p50":79.0,"total_p90":86.0,"total_baseline":40.0,"peak_week":3},{"platform_id":"M1A1","platform_name":"M1A1 Abrams Main Battle Tank","nsn":"2520-01-332-9532","name":"Final Drive Assembly","critical":true,"mtbf_hours":1426.7,"lead_time_days":35,"unit_cost_usd":22000,"weight_kg":180.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.67,0.86,1.19,1.13,1.04,0.82,0.62,0.68,0.38],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[1.1,5.0,7.0,7.0,7.0,4.0,1.0,2.0,0.1],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":7.4,"total_p50":7.0,"total_p90":10.0,"total_baseline":6.0,"peak_week":3},{"platform_id":"M1A1","platform_name":"M1A1 Abrams Main Battle Tank","nsn":"2835-01-384-9605","name":"Gas Turbine Recuperator Core","critical":true,"mtbf_hours":1878.0,"lead_time_days":60,"unit_cost_usd":41000,"weight_kg":95.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.34,0.48,0.75,0.67,0.47,0.6,0.41,0.45,0.25],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,1.0,4.0,3.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":4.4,"total_p50":4.0,"total_p90":6.0,"total_baseline":6.0,"peak_week":3},{"platform_id":"M1A1","platform_name":"M1A1 Abrams Main Battle Tank","nsn":"2530-01-927-1515","name":"Roadwheel/Arm Assembly","critical":false,"mtbf_hours":797.1,"lead_time_days":18,"unit_cost_usd":1400,"weight_kg":38.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.2,1.6,2.16,2.12,1.77,1.41,1.18,1.19,0.66],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.53],"total_mean":13.3,"total_p50":13.0,"total_p90":16.0,"total_baseline":8.0,"peak_week":3},{"platform_id":"M1A1","platform_name":"M1A1 Abrams Main Battle Tank","nsn":"4240-01-252-2501","name":"NBC Filter Element","critical":false,"mtbf_hours":269.0,"lead_time_days":14,"unit_cost_usd":220,"weight_kg":2.5,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.48,4.56,6.29,5.91,4.83,4.59,3.11,3.28,1.81],"weekly_p50":[0.0,4.0,7.0,7.0,4.0,5.0,0.0,0.0,0.0],"weekly_p90":[7.0,11.0,14.0,14.0,14.0,13.0,7.0,8.0,4.0],"weekly_baseline":[2.8,2.8,2.8,2.8,2.8,2.8,2.8,2.8,1.6],"total_mean":36.9,"total_p50":37.0,"total_p90":42.0,"total_baseline":24.0,"peak_week":3},{"platform_id":"LAV25","platform_name":"LAV-25 Light Armored Vehicle","nsn":"2610-01-760-9593","name":"Run-Flat Tire Insert (RFI)","critical":true,"mtbf_hours":425.1,"lead_time_days":16,"unit_cost_usd":950,"weight_kg":22.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.93,4.31,5.38,5.14,3.87,3.95,2.79,2.83,1.48],"weekly_p50":[0.0,3.0,5.0,6.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,11.0,14.0,13.0,11.0,12.0,7.0,7.0,4.0],"weekly_baseline":[1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,0.8],"total_mean":32.7,"total_p50":33.0,"total_p90":37.0,"total_baseline":12.0,"peak_week":3},{"platform_id":"LAV25","platform_name":"LAV-25 Light Armored Vehicle","nsn":"2520-01-804-1644","name":"Transfer Case Assembly","critical":true,"mtbf_hours":1333.9,"lead_time_days":30,"unit_cost_usd":8800,"weight_kg":70.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.72,1.19,1.68,1.65,1.24,1.29,0.87,0.85,0.49],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[3.0,7.0,7.0,7.0,7.0,7.0,7.0,5.0,4.0],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":10.0,"total_p50":10.0,"total_p90":12.0,"total_baseline":6.0,"peak_week":3},{"platform_id":"LAV25","platform_name":"LAV-25 Light Armored Vehicle","nsn":"2530-01-361-6224","name":"Hydraulic Steering Pump","critical":true,"mtbf_hours":620.4,"lead_time_days":18,"unit_cost_usd":1600,"weight_kg":9.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.6,2.75,3.69,3.6,2.8,2.67,1.91,2.14,1.05],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,8.0,8.1,9.1,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,0.67],"total_mean":22.2,"total_p50":22.0,"total_p90":26.0,"total_baseline":10.0,"peak_week":3},{"platform_id":"LAV25","platform_name":"LAV-25 Light Armored Vehicle","nsn":"2910-01-248-1814","name":"Fuel Injector Set","critical":false,"mtbf_hours":532.4,"lead_time_days":21,"unit_cost_usd":1250,"weight_kg":4.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.17,3.26,4.46,4.12,3.12,3.06,2.1,2.32,1.23],"weekly_p50":[0.0,0.0,2.5,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,11.0,13.0,12.1,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[1.63,1.63,1.63,1.63,1.63,1.63,1.63,1.63,0.93],"total_mean":25.9,"total_p50":26.0,"total_p90":30.0,"total_baseline":14.0,"peak_week":3},{"platform_id":"LAV25","platform_name":"LAV-25 Light Armored Vehicle","nsn":"2930-01-413-5720","name":"Cooling Fan Clutch","critical":false,"mtbf_hours":753.0,"lead_time_days":14,"unit_cost_usd":540,"weight_kg":7.5,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.79,2.64,3.34,2.97,2.29,2.21,1.54,1.49,0.88],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,9.1,7.0,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.53],"total_mean":19.1,"total_p50":19.0,"total_p90":22.0,"total_baseline":8.0,"peak_week":3},{"platform_id":"ACV","platform_name":"Amphibious Combat Vehicle (ACV 1.1)","nsn":"2520-01-565-6186","name":"Marine Drive Seal Kit","critical":true,"mtbf_hours":531.9,"lead_time_days":28,"unit_cost_usd":1900,"weight_kg":12.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.37,2.15,3.1,2.73,2.19,2.21,1.44,1.67,0.79],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,8.0,7.0,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[1.17,1.17,1.17,1.17,1.17,1.17,1.17,1.17,0.67],"total_mean":17.6,"total_p50":18.0,"total_p90":21.0,"total_baseline":10.0,"peak_week":3},{"platform_id":"ACV","platform_name":"Amphibious Combat Vehicle (ACV 1.1)","nsn":"2510-01-337-1565","name":"Suspension Strut Assembly","critical":true,"mtbf_hours":798.5,"lead_time_days":25,"unit_cost_usd":3200,"weight_kg":55.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.79,1.38,1.77,1.81,1.51,1.46,1.02,1.07,0.6],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[4.0,7.0,7.0,7.0,7.0,7.0,6.1,7.0,4.0],"weekly_baseline":[0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.53],"total_mean":11.4,"total_p50":11.0,"total_p90":14.0,"total_baseline":8.0,"peak_week":4},{"platform_id":"ACV","platform_name":"Amphibious Combat Vehicle (ACV 1.1)","nsn":"4320-01-669-8796","name":"Bilge Pump Assembly","critical":false,"mtbf_hours":356.9,"lead_time_days":14,"unit_cost_usd":760,"weight_kg":9.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.54,3.56,4.36,4.13,3.45,3.38,2.15,2.28,1.24],"weekly_p50":[0.0,1.0,3.0,0.5,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,10.1,12.0,12.0,8.0,9.0,7.0,7.0,4.0],"weekly_baseline":[1.87,1.87,1.87,1.87,1.87,1.87,1.87,1.87,1.07],"total_mean":27.1,"total_p50":27.0,"total_p90":31.0,"total_baseline":16.0,"peak_week":3},{"platform_id":"ACV","platform_name":"Amphibious Combat Vehicle (ACV 1.1)","nsn":"2940-01-948-2887","name":"Engine Air Filter","critical":true,"mtbf_hours":133.4,"lead_time_days":9,"unit_cost_usd":410,"weight_kg":5.5,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[5.63,8.89,11.83,10.73,8.82,8.21,5.89,6.32,3.34],"weekly_p50":[7.0,9.0,10.5,11.0,7.0,7.0,7.0,7.0,4.0],"weekly_p90":[14.0,18.0,23.0,20.1,21.0,18.0,14.0,14.0,8.0],"weekly_baseline":[3.73,3.73,3.73,3.73,3.73,3.73,3.73,3.73,2.13],"total_mean":69.7,"total_p50":70.0,"total_p90":76.0,"total_baseline":32.0,"peak_week":3},{"platform_id":"ACV","platform_name":"Amphibious Combat Vehicle (ACV 1.1)","nsn":"2520-01-466-9254","name":"CV Driveshaft","critical":false,"mtbf_hours":1157.6,"lead_time_days":22,"unit_cost_usd":2100,"weight_kg":28.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.83,1.28,1.63,1.55,1.18,1.08,0.7,0.68,0.41],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,7.0,7.0,7.0,7.0,3.0,2.0,1.0],"weekly_baseline":[0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.27],"total_mean":9.3,"total_p50":9.0,"total_p90":11.0,"total_baseline":4.0,"peak_week":3},{"platform_id":"JLTV","platform_name":"Joint Light Tactical Vehicle","nsn":"2610-01-693-2629","name":"Tire, Off-Road 395/85R20","critical":true,"mtbf_hours":372.2,"lead_time_days":12,"unit_cost_usd":620,"weight_kg":38.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[3.94,5.98,8.09,7.83,6.21,6.05,4.09,4.21,2.47],"weekly_p50":[0.0,4.0,7.0,7.0,7.0,6.0,0.0,0.0,1.0],"weekly_p90":[12.1,15.0,19.0,18.0,14.0,14.0,12.1,14.0,8.0],"weekly_baseline":[3.27,3.27,3.27,3.27,3.27,3.27,3.27,3.27,1.87],"total_mean":48.9,"total_p50":49.0,"total_p90":54.0,"total_baseline":28.0,"peak_week":3},{"platform_id":"JLTV","platform_name":"Joint Light Tactical Vehicle","nsn":"2530-01-805-6431","name":"Brake Caliper Assembly","critical":true,"mtbf_hours":708.7,"lead_time_days":14,"unit_cost_usd":540,"weight_kg":6.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.44,3.48,4.54,4.26,3.5,3.15,2.12,2.42,1.33],"weekly_p50":[0.0,1.5,3.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,11.0,13.0,13.0,8.1,8.0,7.0,7.0,4.0],"weekly_baseline":[1.63,1.63,1.63,1.63,1.63,1.63,1.63,1.63,0.93],"total_mean":27.2,"total_p50":27.0,"total_p90":31.0,"total_baseline":14.0,"peak_week":3},{"platform_id":"JLTV","platform_name":"Joint Light Tactical Vehicle","nsn":"2920-01-555-8656","name":"Alternator (570A)","critical":false,"mtbf_hours":841.4,"lead_time_days":16,"unit_cost_usd":880,"weight_kg":11.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.72,2.52,3.63,3.39,2.73,2.68,1.84,1.93,1.11],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,11.0,9.0,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[2.33,2.33,2.33,2.33,2.33,2.33,2.33,2.33,1.33],"total_mean":21.6,"total_p50":21.0,"total_p90":26.0,"total_baseline":20.0,"peak_week":3},{"platform_id":"JLTV","platform_name":"Joint Light Tactical Vehicle","nsn":"2940-01-658-1226","name":"Engine Oil Filter","critical":false,"mtbf_hours":108.3,"lead_time_days":7,"unit_cost_usd":45,"weight_kg":1.2,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[14.69,21.47,27.63,25.19,20.46,19.3,14.0,14.7,8.05],"weekly_p50":[14.0,22.0,27.0,25.0,20.5,19.0,14.0,14.0,8.0],"weekly_p90":[28.0,36.0,43.1,42.0,35.0,33.1,27.0,28.0,16.0],"weekly_baseline":[7.93,7.93,7.93,7.93,7.93,7.93,7.93,7.93,4.53],"total_mean":165.5,"total_p50":166.0,"total_p90":175.0,"total_baseline":68.0,"peak_week":3},{"platform_id":"JLTV","platform_name":"Joint Light Tactical Vehicle","nsn":"2510-01-513-7287","name":"Shock Absorber, Heavy","critical":false,"mtbf_hours":620.5,"lead_time_days":12,"unit_cost_usd":320,"weight_kg":8.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.29,3.99,5.25,4.83,3.88,3.71,2.52,2.62,1.41],"weekly_p50":[0.0,4.0,6.0,3.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,11.0,14.0,13.0,9.1,9.1,7.0,7.0,4.0],"weekly_baseline":[1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,0.8],"total_mean":30.5,"total_p50":30.0,"total_p90":34.0,"total_baseline":12.0,"peak_week":3},{"platform_id":"MTVR","platform_name":"MTVR 7-Ton Tactical Truck","nsn":"2610-01-154-4539","name":"Drive Tire 16.00R20","critical":true,"mtbf_hours":398.8,"lead_time_days":14,"unit_cost_usd":780,"weight_kg":65.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[2.65,4.2,5.66,5.53,4.43,4.04,2.82,2.98,1.72],"weekly_p50":[0.0,3.0,6.0,5.0,1.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,11.0,14.0,14.0,13.0,12.0,7.0,7.0,4.0],"weekly_baseline":[1.63,1.63,1.63,1.63,1.63,1.63,1.63,1.63,0.93],"total_mean":34.0,"total_p50":34.0,"total_p90":39.0,"total_baseline":14.0,"peak_week":3},{"platform_id":"MTVR","platform_name":"MTVR 7-Ton Tactical Truck","nsn":"2530-01-402-6425","name":"Air Brake Compressor","critical":true,"mtbf_hours":797.1,"lead_time_days":18,"unit_cost_usd":1100,"weight_kg":18.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.35,2.02,2.82,2.69,2.1,1.87,1.41,1.43,0.84],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[1.63,1.63,1.63,1.63,1.63,1.63,1.63,1.63,0.93],"total_mean":16.5,"total_p50":16.5,"total_p90":20.0,"total_baseline":14.0,"peak_week":3},{"platform_id":"MTVR","platform_name":"MTVR 7-Ton Tactical Truck","nsn":"2910-01-866-9728","name":"Fuel/Water Separator","critical":false,"mtbf_hours":179.3,"lead_time_days":9,"unit_cost_usd":95,"weight_kg":1.5,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[5.58,9.1,12.45,11.57,9.32,8.68,6.33,6.73,3.6],"weekly_p50":[6.0,9.0,13.0,12.0,7.0,7.0,7.0,7.0,4.0],"weekly_p90":[14.0,18.0,23.0,23.0,21.0,19.1,14.0,14.0,8.0],"weekly_baseline":[5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,3.2],"total_mean":73.3,"total_p50":73.0,"total_p90":81.0,"total_baseline":48.0,"peak_week":3},{"platform_id":"MTVR","platform_name":"MTVR 7-Ton Tactical Truck","nsn":"2520-01-892-4045","name":"Clutch Assembly","critical":false,"mtbf_hours":1156.1,"lead_time_days":24,"unit_cost_usd":2400,"weight_kg":40.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.88,1.35,1.87,1.87,1.52,1.58,1.19,1.19,0.54],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[6.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,3.1],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":12.0,"total_p50":12.0,"total_p90":15.0,"total_baseline":6.0,"peak_week":4},{"platform_id":"MTVR","platform_name":"MTVR 7-Ton Tactical Truck","nsn":"2930-01-375-6059","name":"Radiator Assembly","critical":false,"mtbf_hours":975.1,"lead_time_days":20,"unit_cost_usd":1700,"weight_kg":35.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.39,2.04,2.58,2.4,1.84,1.59,1.12,1.18,0.62],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.53],"total_mean":14.8,"total_p50":15.0,"total_p90":18.0,"total_baseline":8.0,"peak_week":3},{"platform_id":"M777","platform_name":"M777A2 155mm Lightweight Howitzer","nsn":"1025-01-383-4059","name":"Recoil Buffer Seal Kit","critical":true,"mtbf_hours":443.6,"lead_time_days":25,"unit_cost_usd":1300,"weight_kg":8.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.5,0.73,0.99,0.99,0.8,0.81,0.56,0.61,0.33],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.1,4.0,6.1,7.0,6.0,5.0,0.0,1.0,0.0],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":6.3,"total_p50":6.0,"total_p90":8.0,"total_baseline":6.0,"peak_week":3},{"platform_id":"M777","platform_name":"M777A2 155mm Lightweight Howitzer","nsn":"1025-01-283-7239","name":"Breech Obturator Pad","critical":true,"mtbf_hours":310.0,"lead_time_days":21,"unit_cost_usd":900,"weight_kg":3.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.88,1.24,1.64,1.5,1.22,1.18,0.75,0.88,0.45],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,7.0,7.0,7.0,7.0,3.0,6.1,2.0],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":9.7,"total_p50":10.0,"total_p90":12.0,"total_baseline":6.0,"peak_week":3},{"platform_id":"M777","platform_name":"M777A2 155mm Lightweight Howitzer","nsn":"1025-01-038-5168","name":"Elevation Actuator","critical":false,"mtbf_hours":710.6,"lead_time_days":30,"unit_cost_usd":4200,"weight_kg":22.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.24,0.39,0.56,0.6,0.46,0.43,0.32,0.33,0.18],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.1,1.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.27],"total_mean":3.5,"total_p50":4.0,"total_p90":5.0,"total_baseline":4.0,"peak_week":4},{"platform_id":"M777","platform_name":"M777A2 155mm Lightweight Howitzer","nsn":"4720-01-102-5167","name":"Hydraulic Hose Assembly","critical":false,"mtbf_hours":354.9,"lead_time_days":12,"unit_cost_usd":180,"weight_kg":2.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.72,1.15,1.56,1.3,1.07,0.97,0.74,0.76,0.35],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[3.1,7.0,7.0,7.0,7.0,6.0,3.0,4.1,1.0],"weekly_baseline":[0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.27],"total_mean":8.6,"total_p50":9.0,"total_p90":11.0,"total_baseline":4.0,"peak_week":3},{"platform_id":"AH1Z","platform_name":"AH-1Z Viper Attack Helicopter","nsn":"1615-01-247-2956","name":"Main Rotor Blade (composite)","critical":true,"mtbf_hours":1250.2,"lead_time_days":75,"unit_cost_usd":165000,"weight_kg":110.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.06,0.11,0.15,0.12,0.13,0.1,0.11,0.1,0.06],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":0.9,"total_p50":1.0,"total_p90":2.0,"total_baseline":0.0,"peak_week":3},{"platform_id":"AH1Z","platform_name":"AH-1Z Viper Attack Helicopter","nsn":"2840-01-938-7814","name":"T700 Engine HMU","critical":true,"mtbf_hours":801.4,"lead_time_days":60,"unit_cost_usd":58000,"weight_kg":14.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.08,0.16,0.15,0.19,0.15,0.14,0.14,0.14,0.07],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.13],"total_mean":1.2,"total_p50":1.0,"total_p90":2.0,"total_baseline":2.0,"peak_week":4},{"platform_id":"AH1Z","platform_name":"AH-1Z Viper Attack Helicopter","nsn":"1615-01-262-4955","name":"Tail Rotor Gearbox","critical":true,"mtbf_hours":980.9,"lead_time_days":65,"unit_cost_usd":72000,"weight_kg":40.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.09,0.1,0.16,0.16,0.14,0.12,0.07,0.08,0.03],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.13],"total_mean":0.9,"total_p50":1.0,"total_p90":2.0,"total_baseline":2.0,"peak_week":4},{"platform_id":"AH1Z","platform_name":"AH-1Z Viper Attack Helicopter","nsn":"1650-01-905-7059","name":"Hydraulic Servo Actuator","critical":true,"mtbf_hours":531.4,"lead_time_days":40,"unit_cost_usd":21000,"weight_kg":9.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.14,0.25,0.35,0.32,0.2,0.2,0.19,0.18,0.09],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.27],"total_mean":1.9,"total_p50":2.0,"total_p90":3.0,"total_baseline":4.0,"peak_week":3},{"platform_id":"AH1Z","platform_name":"AH-1Z Viper Attack Helicopter","nsn":"2840-01-923-0596","name":"Engine Inlet Particle Filter","critical":true,"mtbf_hours":160.6,"lead_time_days":21,"unit_cost_usd":3400,"weight_kg":6.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.45,0.82,1.1,1.13,0.88,0.93,0.69,0.65,0.29],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,4.0,7.0,7.0,7.0,6.0,1.2,1.1,0.0],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":6.9,"total_p50":7.0,"total_p90":9.0,"total_baseline":6.0,"peak_week":4},{"platform_id":"AH1Z","platform_name":"AH-1Z Viper Attack Helicopter","nsn":"1660-01-178-5086","name":"Avionics Cooling Fan","critical":false,"mtbf_hours":622.5,"lead_time_days":18,"unit_cost_usd":1900,"weight_kg":3.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.14,0.2,0.26,0.29,0.19,0.21,0.17,0.15,0.1],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.13],"total_mean":1.7,"total_p50":2.0,"total_p90":3.0,"total_baseline":2.0,"peak_week":4},{"platform_id":"MV22","platform_name":"MV-22B Osprey Tiltrotor","nsn":"1615-01-301-4212","name":"Proprotor Blade Assembly","critical":true,"mtbf_hours":1341.5,"lead_time_days":80,"unit_cost_usd":210000,"weight_kg":95.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.07,0.12,0.22,0.18,0.1,0.12,0.09,0.1,0.07],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.13],"total_mean":1.1,"total_p50":1.0,"total_p90":2.0,"total_baseline":2.0,"peak_week":3},{"platform_id":"MV22","platform_name":"MV-22B Osprey Tiltrotor","nsn":"1680-01-879-5368","name":"Nacelle Conversion Actuator","critical":true,"mtbf_hours":755.9,"lead_time_days":70,"unit_cost_usd":96000,"weight_kg":33.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.06,0.14,0.23,0.23,0.22,0.22,0.14,0.15,0.09],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":1.5,"total_p50":1.0,"total_p90":3.0,"total_baseline":0.0,"peak_week":4},{"platform_id":"MV22","platform_name":"MV-22B Osprey Tiltrotor","nsn":"2840-01-306-7904","name":"Engine Air Particle Separator","critical":true,"mtbf_hours":151.7,"lead_time_days":21,"unit_cost_usd":4100,"weight_kg":8.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[1.45,1.96,2.02,1.72,1.49,1.29,0.93,1.03,0.53],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,4.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":12.4,"total_p50":12.0,"total_p90":15.0,"total_baseline":0.0,"peak_week":3},{"platform_id":"MV22","platform_name":"MV-22B Osprey Tiltrotor","nsn":"1615-01-383-6032","name":"Prop-Rotor Gearbox Module","critical":true,"mtbf_hours":1070.0,"lead_time_days":90,"unit_cost_usd":145000,"weight_kg":130.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.1,0.13,0.2,0.18,0.17,0.17,0.13,0.13,0.05],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":1.3,"total_p50":1.0,"total_p90":3.0,"total_baseline":0.0,"peak_week":3},{"platform_id":"MV22","platform_name":"MV-22B Osprey Tiltrotor","nsn":"1615-01-497-5938","name":"Swashplate Bearing Set","critical":true,"mtbf_hours":621.1,"lead_time_days":45,"unit_cost_usd":28000,"weight_kg":5.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.19,0.35,0.51,0.41,0.38,0.34,0.24,0.26,0.14],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.13],"total_mean":2.8,"total_p50":3.0,"total_p90":4.0,"total_baseline":2.0,"peak_week":3},{"platform_id":"CH53E","platform_name":"CH-53E Super Stallion","nsn":"1615-01-442-2506","name":"Main Rotor Damper","critical":true,"mtbf_hours":710.6,"lead_time_days":55,"unit_cost_usd":34000,"weight_kg":18.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.07,0.13,0.2,0.17,0.2,0.13,0.11,0.11,0.06],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":1.2,"total_p50":1.0,"total_p90":2.0,"total_baseline":0.0,"peak_week":3},{"platform_id":"CH53E","platform_name":"CH-53E Super Stallion","nsn":"2840-01-453-6615","name":"T64 Engine Fuel Control","critical":true,"mtbf_hours":845.9,"lead_time_days":60,"unit_cost_usd":67000,"weight_kg":12.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.08,0.17,0.2,0.18,0.15,0.11,0.11,0.11,0.07],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":1.2,"total_p50":1.0,"total_p90":2.0,"total_baseline":0.0,"peak_week":3},{"platform_id":"CH53E","platform_name":"CH-53E Super Stallion","nsn":"1615-01-423-6509","name":"Tail Rotor Pitch Link","critical":true,"mtbf_hours":800.4,"lead_time_days":40,"unit_cost_usd":15000,"weight_kg":4.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.11,0.15,0.21,0.18,0.17,0.2,0.15,0.11,0.09],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":1.4,"total_p50":1.0,"total_p90":3.0,"total_baseline":0.0,"peak_week":3},{"platform_id":"CH53E","platform_name":"CH-53E Super Stallion","nsn":"1615-01-382-9505","name":"Main Gearbox Oil Pump","critical":true,"mtbf_hours":980.9,"lead_time_days":75,"unit_cost_usd":88000,"weight_kg":22.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.07,0.07,0.12,0.11,0.08,0.09,0.05,0.05,0.04],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.27],"total_mean":0.7,"total_p50":1.0,"total_p90":2.0,"total_baseline":4.0,"peak_week":3},{"platform_id":"CH53E","platform_name":"CH-53E Super Stallion","nsn":"2840-01-509-0912","name":"Engine Inlet Filter Barrier","critical":true,"mtbf_hours":143.5,"lead_time_days":21,"unit_cost_usd":3800,"weight_kg":7.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.54,1.01,1.2,1.15,0.96,0.82,0.67,0.6,0.32],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,5.0,7.0,7.0,6.0,6.0,1.1,2.0,0.0],"weekly_baseline":[0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.4],"total_mean":7.3,"total_p50":7.0,"total_p90":10.0,"total_baseline":6.0,"peak_week":3},{"platform_id":"UH1Y","platform_name":"UH-1Y Venom Utility Helicopter","nsn":"1615-01-957-2357","name":"Main Rotor Blade","critical":true,"mtbf_hours":1160.9,"lead_time_days":70,"unit_cost_usd":120000,"weight_kg":90.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.02,0.05,0.05,0.07,0.06,0.04,0.04,0.03,0.01],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.27],"total_mean":0.4,"total_p50":0.0,"total_p90":1.0,"total_baseline":4.0,"peak_week":4},{"platform_id":"UH1Y","platform_name":"UH-1Y Venom Utility Helicopter","nsn":"2840-01-703-9631","name":"T700 Engine Module","critical":true,"mtbf_hours":819.2,"lead_time_days":60,"unit_cost_usd":61000,"weight_kg":30.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.13,0.21,0.26,0.27,0.22,0.21,0.12,0.14,0.06],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":1.6,"total_p50":2.0,"total_p90":3.0,"total_baseline":0.0,"peak_week":4},{"platform_id":"UH1Y","platform_name":"UH-1Y Venom Utility Helicopter","nsn":"1650-01-171-8904","name":"Hydraulic Pump","critical":true,"mtbf_hours":575.7,"lead_time_days":35,"unit_cost_usd":18000,"weight_kg":8.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.08,0.18,0.18,0.18,0.18,0.2,0.13,0.14,0.08],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_baseline":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"total_mean":1.3,"total_p50":1.0,"total_p90":2.0,"total_baseline":0.0,"peak_week":6},{"platform_id":"UH1Y","platform_name":"UH-1Y Venom Utility Helicopter","nsn":"2840-01-496-2669","name":"Particle Separator Filter","critical":true,"mtbf_hours":156.1,"lead_time_days":21,"unit_cost_usd":3200,"weight_kg":6.0,"week_labels":["W1","W2","W3","W4","W5","W6","W7","W8","W9"],"weekly_mean":[0.56,0.86,0.98,0.91,0.7,0.75,0.48,0.52,0.27],"weekly_p50":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"weekly_p90":[2.0,4.0,6.0,5.0,3.0,4.1,0.0,0.0,0.0],"weekly_baseline":[0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.13],"total_mean":6.0,"total_p50":6.0,"total_p90":8.0,"total_baseline":2.0,"peak_week":3}],"readiness":{"by_platform_node":[{"platform_id":"M1A1","platform_name":"M1A1 Abrams Main Battle Tank","node_id":"FOB_FALCON","fleet_at_node":14,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.865,1.0,1.0,0.921,0.795,0.682,0.57,0.471,0.389,0.654,0.557,0.496,0.43,0.374,0.331,0.288,0.252,0.591,0.515,0.455,0.401,0.355,0.308,0.268,0.237,0.549,0.503,0.457,0.422,0.387,0.359,0.33,0.302,0.686,0.637,0.595,0.552,0.514,0.476,0.432,0.395,0.823,0.764,0.712,0.668],"min_availability":0.237,"end_availability":0.668,"days_to_first_nmc":15,"expected_nmc_assets_end":4.7,"top_drivers":[{"nsn":"2530-01-197-3646","name":"Track Shoe Assembly (T-158)","first_nmc_day":15,"lead_time_days":21},{"nsn":"2940-01-454-1578","name":"Engine Air Filter (V-pack)","first_nmc_day":15,"lead_time_days":9},{"nsn":"2835-01-384-9605","name":"Gas Turbine Recuperator Core","first_nmc_day":22,"lead_time_days":60}]},{"platform_id":"ACV","platform_name":"Amphibious Combat Vehicle (ACV 1.1)","node_id":"FOB_FALCON","fleet_at_node":12,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.991,0.862,0.709,0.572,1.0,0.977,0.904,0.79,0.686,0.595,0.51,0.442,0.992,0.973,0.957,0.926,0.829,0.735,0.645,0.561,0.987,0.976,0.962,0.953,0.945,0.931,0.92,0.879,1.0,1.0,1.0,1.0,0.987,0.974,0.962,0.95,1.0,1.0,1.0,1.0],"min_availability":0.442,"end_availability":1.0,"days_to_first_nmc":21,"expected_nmc_assets_end":0.0,"top_drivers":[{"nsn":"2510-01-337-1565","name":"Suspension Strut Assembly","first_nmc_day":20,"lead_time_days":25},{"nsn":"2940-01-948-2887","name":"Engine Air Filter","first_nmc_day":21,"lead_time_days":9},{"nsn":"2520-01-565-6186","name":"Marine Drive Seal Kit","first_nmc_day":22,"lead_time_days":28}]},{"platform_id":"LAV25","platform_name":"LAV-25 Light Armored Vehicle","node_id":"FOB_FALCON","fleet_at_node":16,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.961,0.875,0.79,0.712,0.987,0.915,0.86,0.789,0.735,0.695,0.643,0.6,0.995,0.957,0.908,0.849,0.789,0.731,0.676,0.632,1.0,0.991,0.972,0.936,0.901,0.867,0.825,0.781,1.0,1.0,1.0,1.0,1.0,0.997,0.977,0.959,1.0,1.0,1.0,1.0],"min_availability":0.6,"end_availability":1.0,"days_to_first_nmc":21,"expected_nmc_assets_end":0.0,"top_drivers":[{"nsn":"2610-01-760-9593","name":"Run-Flat Tire Insert (RFI)","first_nmc_day":20,"lead_time_days":16},{"nsn":"2530-01-361-6224","name":"Hydraulic Steering Pump","first_nmc_day":20,"lead_time_days":18},{"nsn":"2520-01-804-1644","name":"Transfer Case Assembly","first_nmc_day":21,"lead_time_days":30}]},{"platform_id":"JLTV","platform_name":"Joint Light Tactical Vehicle","node_id":"FOB_FALCON","fleet_at_node":30,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.998,0.971,1.0,1.0,0.983,0.949,0.902,0.849,0.797,0.747,0.894,0.843,0.808,0.766,0.731,0.699,0.668,0.638,0.856,0.816,0.779,0.745,0.715,0.682,0.649,0.622,0.832,0.805,0.778,0.756,0.736,0.717,0.695,0.674,0.931,0.899,0.872,0.847,0.821,0.795,0.771,0.746,0.961,0.949,0.94,0.929],"min_availability":0.622,"end_availability":0.929,"days_to_first_nmc":19,"expected_nmc_assets_end":2.1,"top_drivers":[{"nsn":"2530-01-805-6431","name":"Brake Caliper Assembly","first_nmc_day":14,"lead_time_days":14},{"nsn":"2610-01-693-2629","name":"Tire, Off-Road 395/85R20","first_nmc_day":15,"lead_time_days":12}]},{"platform_id":"MV22","platform_name":"MV-22B Osprey Tiltrotor","node_id":"CAMP_ANCHOR","fleet_at_node":6,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.988,0.971,0.95,0.927,0.906,0.885,0.868,0.85,0.829,0.812,0.79,0.772,0.754,0.731,0.715,0.697,0.682,0.669],"min_availability":0.669,"end_availability":0.669,"days_to_first_nmc":50,"expected_nmc_assets_end":2.0,"top_drivers":[{"nsn":"2840-01-306-7904","name":"Engine Air Particle Separator","first_nmc_day":42,"lead_time_days":21}]},{"platform_id":"MTVR","platform_name":"MTVR 7-Ton Tactical Truck","node_id":"FOB_FALCON","fleet_at_node":20,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.961,0.9,0.844,0.79,0.972,0.918,0.877,0.835,0.796,0.762,0.727,0.695,0.971,0.922,0.883,0.847,0.809,0.777,0.742,0.711,0.985,0.964,0.932,0.908,0.884,0.859,0.83,0.804,1.0,1.0,1.0,1.0,1.0,0.982,0.958,0.93,1.0,1.0,1.0,1.0],"min_availability":0.695,"end_availability":1.0,"days_to_first_nmc":21,"expected_nmc_assets_end":0.0,"top_drivers":[{"nsn":"2610-01-154-4539","name":"Drive Tire 16.00R20","first_nmc_day":20,"lead_time_days":14},{"nsn":"2530-01-402-6425","name":"Air Brake Compressor","first_nmc_day":20,"lead_time_days":18}]},{"platform_id":"M777","platform_name":"M777A2 155mm Lightweight Howitzer","node_id":"FOB_FALCON","fleet_at_node":6,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.981,0.943,0.904,1.0,1.0,0.998,0.969,0.946,0.919,0.894,0.871,1.0,1.0,1.0,1.0,0.998,0.968,0.934,0.907,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"min_availability":0.871,"end_availability":1.0,"days_to_first_nmc":null,"expected_nmc_assets_end":0.0,"top_drivers":[{"nsn":"1025-01-283-7239","name":"Breech Obturator Pad","first_nmc_day":21,"lead_time_days":21}]},{"platform_id":"CH53E","platform_name":"CH-53E Super Stallion","node_id":"CAMP_ANCHOR","fleet_at_node":4,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.991,0.976,0.955,0.935],"min_availability":0.935,"end_availability":0.935,"days_to_first_nmc":null,"expected_nmc_assets_end":0.3,"top_drivers":[{"nsn":"2840-01-509-0912","name":"Engine Inlet Filter Barrier","first_nmc_day":56,"lead_time_days":21}]},{"platform_id":"AH1Z","platform_name":"AH-1Z Viper Attack Helicopter","node_id":"FARP_TALON","fleet_at_node":4,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"min_availability":1.0,"end_availability":1.0,"days_to_first_nmc":null,"expected_nmc_assets_end":0.0,"top_drivers":[]},{"platform_id":"UH1Y","platform_name":"UH-1Y Venom Utility Helicopter","node_id":"FARP_TALON","fleet_at_node":3,"availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"min_availability":1.0,"end_availability":1.0,"days_to_first_nmc":null,"expected_nmc_assets_end":0.0,"top_drivers":[]}],"summary":{"magtf_fleet":115,"magtf_availability_curve":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999,0.976,1.0,1.0,0.986,0.962,0.922,0.858,0.793,0.733,0.924,0.877,0.838,0.788,0.746,0.71,0.673,0.641,0.906,0.871,0.838,0.805,0.767,0.727,0.689,0.656,0.897,0.879,0.856,0.835,0.814,0.794,0.772,0.747,0.937,0.922,0.908,0.896,0.882,0.865,0.844,0.823,0.953,0.941,0.931,0.921],"magtf_min_availability":0.641,"magtf_end_availability":0.921}},"risk":[{"platform_id":"M1A1","platform_name":"M1A1","nsn":"2940-01-454-1578","name":"Engine Air Filter (V-pack)","node_id":"FOB_FALCON","critical":true,"on_hand":12,"horizon_demand_mean":79.7,"peak_backorder":17.0,"unmet_end":5.7,"stockout_days":43,"days_to_stockout":15,"lead_time_days":9,"unit_cost_usd":480,"weight_kg":6.0,"risk_score":81.8,"category":"CRITICAL"},{"platform_id":"ACV","platform_name":"ACV","nsn":"2940-01-948-2887","name":"Engine Air Filter","node_id":"FOB_FALCON","critical":true,"on_hand":14,"horizon_demand_mean":69.7,"peak_backorder":7.1,"unmet_end":0.0,"stockout_days":15,"days_to_stockout":21,"lead_time_days":9,"unit_cost_usd":410,"weight_kg":5.5,"risk_score":48.1,"category":"HIGH"},{"platform_id":"JLTV","platform_name":"JLTV","nsn":"2940-01-658-1226","name":"Engine Oil Filter","node_id":"FOB_FALCON","critical":false,"on_hand":28,"horizon_demand_mean":165.5,"peak_backorder":24.5,"unmet_end":0.0,"stockout_days":35,"days_to_stockout":15,"lead_time_days":7,"unit_cost_usd":45,"weight_kg":1.2,"risk_score":47.9,"category":"HIGH"},{"platform_id":"MV22","platform_name":"MV22","nsn":"2840-01-306-7904","name":"Engine Air Particle Separator","node_id":"CAMP_ANCHOR","critical":true,"on_hand":10,"horizon_demand_mean":12.4,"peak_backorder":2.4,"unmet_end":2.4,"stockout_days":18,"days_to_stockout":42,"lead_time_days":21,"unit_cost_usd":4100,"weight_kg":8.0,"risk_score":31.6,"category":"MEDIUM"},{"platform_id":"MTVR","platform_name":"MTVR","nsn":"2910-01-866-9728","name":"Fuel/Water Separator","node_id":"FOB_FALCON","critical":false,"on_hand":13,"horizon_demand_mean":73.3,"peak_backorder":10.4,"unmet_end":0.0,"stockout_days":31,"days_to_stockout":20,"lead_time_days":9,"unit_cost_usd":95,"weight_kg":1.5,"risk_score":30.4,"category":"MEDIUM"},{"platform_id":"ACV","platform_name":"ACV","nsn":"4320-01-669-8796","name":"Bilge Pump Assembly","node_id":"FOB_FALCON","critical":false,"on_hand":4,"horizon_demand_mean":27.1,"peak_backorder":5.9,"unmet_end":2.0,"stockout_days":44,"days_to_stockout":14,"lead_time_days":14,"unit_cost_usd":760,"weight_kg":9.0,"risk_score":29.5,"category":"MEDIUM"},{"platform_id":"JLTV","platform_name":"JLTV","nsn":"2610-01-693-2629","name":"Tire, Off-Road 395/85R20","node_id":"FOB_FALCON","critical":true,"on_hand":8,"horizon_demand_mean":48.9,"peak_backorder":8.3,"unmet_end":0.0,"stockout_days":38,"days_to_stockout":15,"lead_time_days":12,"unit_cost_usd":620,"weight_kg":38.0,"risk_score":22.8,"category":"MEDIUM"},{"platform_id":"LAV25","platform_name":"LAV25","nsn":"2610-01-760-9593","name":"Run-Flat Tire Insert (RFI)","node_id":"FOB_FALCON","critical":true,"on_hand":6,"horizon_demand_mean":32.7,"peak_backorder":4.1,"unmet_end":0.0,"stockout_days":24,"days_to_stockout":20,"lead_time_days":16,"unit_cost_usd":950,"weight_kg":22.0,"risk_score":21.1,"category":"MEDIUM"},{"platform_id":"MTVR","platform_name":"MTVR","nsn":"2610-01-154-4539","name":"Drive Tire 16.00R20","node_id":"FOB_FALCON","critical":true,"on_hand":6,"horizon_demand_mean":34.0,"peak_backorder":5.0,"unmet_end":0.0,"stockout_days":31,"days_to_stockout":20,"lead_time_days":14,"unit_cost_usd":780,"weight_kg":65.0,"risk_score":20.5,"category":"MEDIUM"},{"platform_id":"M1A1","platform_name":"M1A1","nsn":"2530-01-197-3646","name":"Track Shoe Assembly (T-158)","node_id":"FOB_FALCON","critical":true,"on_hand":4,"horizon_demand_mean":23.0,"peak_backorder":3.4,"unmet_end":0.0,"stockout_days":33,"days_to_stockout":15,"lead_time_days":21,"unit_cost_usd":1850,"weight_kg":24.0,"risk_score":20.3,"category":"MEDIUM"},{"platform_id":"M1A1","platform_name":"M1A1","nsn":"4240-01-252-2501","name":"NBC Filter Element","node_id":"FOB_FALCON","critical":false,"on_hand":7,"horizon_demand_mean":36.9,"peak_backorder":4.7,"unmet_end":0.0,"stockout_days":23,"days_to_stockout":20,"lead_time_days":14,"unit_cost_usd":220,"weight_kg":2.5,"risk_score":19.8,"category":"MEDIUM"},{"platform_id":"LAV25","platform_name":"LAV25","nsn":"2910-01-248-1814","name":"Fuel Injector Set","node_id":"FOB_FALCON","critical":false,"on_hand":4,"horizon_demand_mean":25.9,"peak_backorder":5.1,"unmet_end":1.1,"stockout_days":43,"days_to_stockout":15,"lead_time_days":21,"unit_cost_usd":1250,"weight_kg":4.0,"risk_score":19.5,"category":"MEDIUM"},{"platform_id":"JLTV","platform_name":"JLTV","nsn":"2530-01-805-6431","name":"Brake Caliper Assembly","node_id":"FOB_FALCON","critical":true,"on_hand":4,"horizon_demand_mean":27.2,"peak_backorder":6.0,"unmet_end":2.2,"stockout_days":44,"days_to_stockout":14,"lead_time_days":14,"unit_cost_usd":540,"weight_kg":6.0,"risk_score":16.5,"category":"MEDIUM"},{"platform_id":"LAV25","platform_name":"LAV25","nsn":"2530-01-361-6224","name":"Hydraulic Steering Pump","node_id":"FOB_FALCON","critical":true,"on_hand":4,"horizon_demand_mean":22.2,"peak_backorder":3.0,"unmet_end":0.0,"stockout_days":30,"days_to_stockout":20,"lead_time_days":18,"unit_cost_usd":1600,"weight_kg":9.0,"risk_score":15.8,"category":"LOW"},{"platform_id":"MTVR","platform_name":"MTVR","nsn":"2930-01-375-6059","name":"Radiator Assembly","node_id":"FOB_FALCON","critical":false,"on_hand":2,"horizon_demand_mean":14.8,"peak_backorder":3.9,"unmet_end":2.0,"stockout_days":46,"days_to_stockout":14,"lead_time_days":20,"unit_cost_usd":1700,"weight_kg":35.0,"risk_score":11.9,"category":"LOW"},{"platform_id":"ACV","platform_name":"ACV","nsn":"2510-01-337-1565","name":"Suspension Strut Assembly","node_id":"FOB_FALCON","critical":true,"on_hand":2,"horizon_demand_mean":11.4,"peak_backorder":1.7,"unmet_end":0.0,"stockout_days":31,"days_to_stockout":20,"lead_time_days":25,"unit_cost_usd":3200,"weight_kg":55.0,"risk_score":11.8,"category":"LOW"},{"platform_id":"M777","platform_name":"M777","nsn":"1025-01-283-7239","name":"Breech Obturator Pad","node_id":"FOB_FALCON","critical":true,"on_hand":2,"horizon_demand_mean":9.7,"peak_backorder":0.8,"unmet_end":0.0,"stockout_days":13,"days_to_stockout":21,"lead_time_days":21,"unit_cost_usd":900,"weight_kg":3.0,"risk_score":11.5,"category":"LOW"},{"platform_id":"JLTV","platform_name":"JLTV","nsn":"2510-01-513-7287","name":"Shock Absorber, Heavy","node_id":"FOB_FALCON","critical":false,"on_hand":5,"horizon_demand_mean":30.5,"peak_backorder":5.6,"unmet_end":0.0,"stockout_days":38,"days_to_stockout":15,"lead_time_days":12,"unit_cost_usd":320,"weight_kg":8.0,"risk_score":11.1,"category":"LOW"},{"platform_id":"MTVR","platform_name":"MTVR","nsn":"2530-01-402-6425","name":"Air Brake Compressor","node_id":"FOB_FALCON","critical":true,"on_hand":3,"horizon_demand_mean":16.5,"peak_backorder":2.3,"unmet_end":0.0,"stockout_days":29,"days_to_stockout":20,"lead_time_days":18,"unit_cost_usd":1100,"weight_kg":18.0,"risk_score":9.5,"category":"LOW"},{"platform_id":"ACV","platform_name":"ACV","nsn":"2520-01-565-6186","name":"Marine Drive Seal Kit","node_id":"FOB_FALCON","critical":true,"on_hand":4,"horizon_demand_mean":17.6,"peak_backorder":1.1,"unmet_end":0.0,"stockout_days":7,"days_to_stockout":22,"lead_time_days":28,"unit_cost_usd":1900,"weight_kg":12.0,"risk_score":8.1,"category":"LOW"},{"platform_id":"LAV25","platform_name":"LAV25","nsn":"2930-01-413-5720","name":"Cooling Fan Clutch","node_id":"FOB_FALCON","critical":false,"on_hand":4,"horizon_demand_mean":19.1,"peak_backorder":1.7,"unmet_end":0.0,"stockout_days":12,"days_to_stockout":21,"lead_time_days":14,"unit_cost_usd":540,"weight_kg":7.5,"risk_score":6.4,"category":"LOW"},{"platform_id":"LAV25","platform_name":"LAV25","nsn":"2520-01-804-1644","name":"Transfer Case Assembly","node_id":"FOB_FALCON","critical":true,"on_hand":2,"horizon_demand_mean":10.0,"peak_backorder":1.1,"unmet_end":0.0,"stockout_days":17,"days_to_stockout":21,"lead_time_days":30,"unit_cost_usd":8800,"weight_kg":70.0,"risk_score":5.7,"category":"LOW"},{"platform_id":"MTVR","platform_name":"MTVR","nsn":"2520-01-892-4045","name":"Clutch Assembly","node_id":"FOB_FALCON","critical":false,"on_hand":2,"horizon_demand_mean":12.0,"peak_backorder":1.8,"unmet_end":0.0,"stockout_days":35,"days_to_stockout":20,"lead_time_days":24,"unit_cost_usd":2400,"weight_kg":40.0,"risk_score":5.5,"category":"LOW"},{"platform_id":"JLTV","platform_name":"JLTV","nsn":"2920-01-555-8656","name":"Alternator (570A)","node_id":"FOB_FALCON","critical":false,"on_hand":4,"horizon_demand_mean":21.6,"peak_backorder":2.6,"unmet_end":0.0,"stockout_days":25,"days_to_stockout":20,"lead_time_days":16,"unit_cost_usd":880,"weight_kg":11.0,"risk_score":5.2,"category":"LOW"},{"platform_id":"M777","platform_name":"M777","nsn":"4720-01-102-5167","name":"Hydraulic Hose Assembly","node_id":"FOB_FALCON","critical":false,"on_hand":2,"horizon_demand_mean":8.6,"peak_backorder":0.5,"unmet_end":0.0,"stockout_days":6,"days_to_stockout":22,"lead_time_days":12,"unit_cost_usd":180,"weight_kg":2.0,"risk_score":5.1,"category":"LOW"},{"platform_id":"CH53E","platform_name":"CH53E","nsn":"2840-01-509-0912","name":"Engine Inlet Filter Barrier","node_id":"CAMP_ANCHOR","critical":true,"on_hand":7,"horizon_demand_mean":7.3,"peak_backorder":0.3,"unmet_end":0.3,"stockout_days":4,"days_to_stockout":56,"lead_time_days":21,"unit_cost_usd":3800,"weight_kg":7.0,"risk_score":5.1,"category":"LOW"},{"platform_id":"ACV","platform_name":"ACV","nsn":"2520-01-466-9254","name":"CV Driveshaft","node_id":"FOB_FALCON","critical":false,"on_hand":2,"horizon_demand_mean":9.3,"peak_backorder":1.0,"unmet_end":0.0,"stockout_days":13,"days_to_stockout":21,"lead_time_days":22,"unit_cost_usd":2100,"weight_kg":28.0,"risk_score":5.0,"category":"LOW"},{"platform_id":"M1A1","platform_name":"M1A1","nsn":"2530-01-927-1515","name":"Roadwheel/Arm Assembly","node_id":"FOB_FALCON","critical":false,"on_hand":3,"horizon_demand_mean":13.3,"peak_backorder":0.8,"unmet_end":0.0,"stockout_days":7,"days_to_stockout":22,"lead_time_days":18,"unit_cost_usd":1400,"weight_kg":38.0,"risk_score":3.4,"category":"LOW"},{"platform_id":"M1A1","platform_name":"M1A1","nsn":"2835-01-384-9605","name":"Gas Turbine Recuperator Core","node_id":"FOB_FALCON","critical":true,"on_hand":1,"horizon_demand_mean":4.4,"peak_backorder":0.2,"unmet_end":0.0,"stockout_days":6,"days_to_stockout":22,"lead_time_days":60,"unit_cost_usd":41000,"weight_kg":95.0,"risk_score":1.2,"category":"LOW"},{"platform_id":"M1A1","platform_name":"M1A1","nsn":"2520-01-332-9532","name":"Final Drive Assembly","node_id":"FOB_FALCON","critical":true,"on_hand":2,"horizon_demand_mean":7.4,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":35,"unit_cost_usd":22000,"weight_kg":180.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"M777","platform_name":"M777","nsn":"1025-01-383-4059","name":"Recoil Buffer Seal Kit","node_id":"FOB_FALCON","critical":true,"on_hand":2,"horizon_demand_mean":6.3,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":25,"unit_cost_usd":1300,"weight_kg":8.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"M777","platform_name":"M777","nsn":"1025-01-038-5168","name":"Elevation Actuator","node_id":"FOB_FALCON","critical":false,"on_hand":1,"horizon_demand_mean":3.5,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":30,"unit_cost_usd":4200,"weight_kg":22.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"AH1Z","platform_name":"AH1Z","nsn":"1615-01-247-2956","name":"Main Rotor Blade (composite)","node_id":"FARP_TALON","critical":true,"on_hand":1,"horizon_demand_mean":0.9,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":75,"unit_cost_usd":165000,"weight_kg":110.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"AH1Z","platform_name":"AH1Z","nsn":"2840-01-938-7814","name":"T700 Engine HMU","node_id":"FARP_TALON","critical":true,"on_hand":1,"horizon_demand_mean":1.2,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":60,"unit_cost_usd":58000,"weight_kg":14.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"AH1Z","platform_name":"AH1Z","nsn":"1615-01-262-4955","name":"Tail Rotor Gearbox","node_id":"FARP_TALON","critical":true,"on_hand":1,"horizon_demand_mean":0.9,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":65,"unit_cost_usd":72000,"weight_kg":40.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"AH1Z","platform_name":"AH1Z","nsn":"1650-01-905-7059","name":"Hydraulic Servo Actuator","node_id":"FARP_TALON","critical":true,"on_hand":1,"horizon_demand_mean":1.9,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":40,"unit_cost_usd":21000,"weight_kg":9.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"AH1Z","platform_name":"AH1Z","nsn":"2840-01-923-0596","name":"Engine Inlet Particle Filter","node_id":"FARP_TALON","critical":true,"on_hand":2,"horizon_demand_mean":6.9,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":21,"unit_cost_usd":3400,"weight_kg":6.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"AH1Z","platform_name":"AH1Z","nsn":"1660-01-178-5086","name":"Avionics Cooling Fan","node_id":"FARP_TALON","critical":false,"on_hand":1,"horizon_demand_mean":1.7,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":18,"unit_cost_usd":1900,"weight_kg":3.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"MV22","platform_name":"MV22","nsn":"1615-01-301-4212","name":"Proprotor Blade Assembly","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":1.1,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":80,"unit_cost_usd":210000,"weight_kg":95.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"MV22","platform_name":"MV22","nsn":"1680-01-879-5368","name":"Nacelle Conversion Actuator","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":1.5,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":70,"unit_cost_usd":96000,"weight_kg":33.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"MV22","platform_name":"MV22","nsn":"1615-01-383-6032","name":"Prop-Rotor Gearbox Module","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":1.3,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":90,"unit_cost_usd":145000,"weight_kg":130.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"MV22","platform_name":"MV22","nsn":"1615-01-497-5938","name":"Swashplate Bearing Set","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":2.8,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":45,"unit_cost_usd":28000,"weight_kg":5.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"CH53E","platform_name":"CH53E","nsn":"1615-01-442-2506","name":"Main Rotor Damper","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":1.2,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":55,"unit_cost_usd":34000,"weight_kg":18.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"CH53E","platform_name":"CH53E","nsn":"2840-01-453-6615","name":"T64 Engine Fuel Control","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":1.2,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":60,"unit_cost_usd":67000,"weight_kg":12.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"CH53E","platform_name":"CH53E","nsn":"1615-01-423-6509","name":"Tail Rotor Pitch Link","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":1.4,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":40,"unit_cost_usd":15000,"weight_kg":4.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"CH53E","platform_name":"CH53E","nsn":"1615-01-382-9505","name":"Main Gearbox Oil Pump","node_id":"CAMP_ANCHOR","critical":true,"on_hand":3,"horizon_demand_mean":0.7,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":75,"unit_cost_usd":88000,"weight_kg":22.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"UH1Y","platform_name":"UH1Y","nsn":"1615-01-957-2357","name":"Main Rotor Blade","node_id":"FARP_TALON","critical":true,"on_hand":1,"horizon_demand_mean":0.4,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":70,"unit_cost_usd":120000,"weight_kg":90.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"UH1Y","platform_name":"UH1Y","nsn":"2840-01-703-9631","name":"T700 Engine Module","node_id":"FARP_TALON","critical":true,"on_hand":1,"horizon_demand_mean":1.6,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":60,"unit_cost_usd":61000,"weight_kg":30.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"UH1Y","platform_name":"UH1Y","nsn":"1650-01-171-8904","name":"Hydraulic Pump","node_id":"FARP_TALON","critical":true,"on_hand":1,"horizon_demand_mean":1.3,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":35,"unit_cost_usd":18000,"weight_kg":8.0,"risk_score":0.0,"category":"LOW"},{"platform_id":"UH1Y","platform_name":"UH1Y","nsn":"2840-01-496-2669","name":"Particle Separator Filter","node_id":"FARP_TALON","critical":true,"on_hand":2,"horizon_demand_mean":6.0,"peak_backorder":0.0,"unmet_end":0.0,"stockout_days":0,"days_to_stockout":null,"lead_time_days":21,"unit_cost_usd":3200,"weight_kg":6.0,"risk_score":0.0,"category":"LOW"}],"recommendations":{"summary":{"must_arrive_by":"2026-07-09","total_lines":26,"total_units":143,"total_weight_kg":1977.0,"total_cost_usd":113540,"backorder_days_avoided":1067.0},"by_node":{"FOB_FALCON":{"node_name":"FOB Falcon (forward land base)","window_capacity_kg":2723.0,"allocated_kg":1977.0,"utilization_pct":73.0,"lines":26},"FARP_TALON":{"node_name":"FARP Talon (forward arming/refuel point)","window_capacity_kg":1513.0,"allocated_kg":0.0,"utilization_pct":0.0,"lines":0}},"recommendations":[{"nsn":"2940-01-454-1578","name":"Engine Air Filter (V-pack)","platform_id":"M1A1","platform_name":"M1A1","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":18,"unit_weight_kg":6.0,"weight_kg_total":108.0,"unit_cost_usd":480,"cost_total_usd":8640,"must_arrive_by":"2026-07-09","risk_score":81.8,"category":"CRITICAL","reactive_days_to_stockout":15,"projected_days_to_stockout":21,"backorder_days_avoided":240.0,"reason":"CRITICAL Engine Air Filter (V-pack) for 14\u00d7 M1A1 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+15; next window is denial-prone. Push 18 ea (~108 kg) through the pre-surge window."},{"nsn":"2940-01-948-2887","name":"Engine Air Filter","platform_id":"ACV","platform_name":"ACV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":8,"unit_weight_kg":5.5,"weight_kg_total":44.0,"unit_cost_usd":410,"cost_total_usd":3280,"must_arrive_by":"2026-07-09","risk_score":48.1,"category":"HIGH","reactive_days_to_stockout":21,"projected_days_to_stockout":21,"backorder_days_avoided":12.0,"reason":"CRITICAL Engine Air Filter for 12\u00d7 ACV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+21; next window is denial-prone. Push 8 ea (~44 kg) through the pre-surge window."},{"nsn":"2940-01-658-1226","name":"Engine Oil Filter","platform_id":"JLTV","platform_name":"JLTV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":25,"unit_weight_kg":1.2,"weight_kg_total":30.0,"unit_cost_usd":45,"cost_total_usd":1125,"must_arrive_by":"2026-07-09","risk_score":47.9,"category":"HIGH","reactive_days_to_stockout":15,"projected_days_to_stockout":20,"backorder_days_avoided":146.0,"reason":"Engine Oil Filter for 30\u00d7 JLTV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+15; next window is denial-prone. Push 25 ea (~30 kg) through the pre-surge window."},{"nsn":"2910-01-866-9728","name":"Fuel/Water Separator","platform_id":"MTVR","platform_name":"MTVR","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":11,"unit_weight_kg":1.5,"weight_kg_total":16.5,"unit_cost_usd":95,"cost_total_usd":1045,"must_arrive_by":"2026-07-09","risk_score":30.4,"category":"MEDIUM","reactive_days_to_stockout":20,"projected_days_to_stockout":21,"backorder_days_avoided":61.0,"reason":"Fuel/Water Separator for 20\u00d7 MTVR at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 11 ea (~16 kg) through the pre-surge window."},{"nsn":"4320-01-669-8796","name":"Bilge Pump Assembly","platform_id":"ACV","platform_name":"ACV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":6,"unit_weight_kg":9.0,"weight_kg_total":54.0,"unit_cost_usd":760,"cost_total_usd":4560,"must_arrive_by":"2026-07-09","risk_score":29.5,"category":"MEDIUM","reactive_days_to_stockout":14,"projected_days_to_stockout":21,"backorder_days_avoided":77.0,"reason":"Bilge Pump Assembly for 12\u00d7 ACV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+14; next window is denial-prone. Push 6 ea (~54 kg) through the pre-surge window."},{"nsn":"2610-01-693-2629","name":"Tire, Off-Road 395/85R20","platform_id":"JLTV","platform_name":"JLTV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":9,"unit_weight_kg":38.0,"weight_kg_total":342.0,"unit_cost_usd":620,"cost_total_usd":5580,"must_arrive_by":"2026-07-09","risk_score":22.8,"category":"MEDIUM","reactive_days_to_stockout":15,"projected_days_to_stockout":21,"backorder_days_avoided":76.0,"reason":"CRITICAL Tire, Off-Road 395/85R20 for 30\u00d7 JLTV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+15; next window is denial-prone. Push 9 ea (~342 kg) through the pre-surge window."},{"nsn":"2610-01-760-9593","name":"Run-Flat Tire Insert (RFI)","platform_id":"LAV25","platform_name":"LAV25","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":5,"unit_weight_kg":22.0,"weight_kg_total":110.0,"unit_cost_usd":950,"cost_total_usd":4750,"must_arrive_by":"2026-07-09","risk_score":21.1,"category":"MEDIUM","reactive_days_to_stockout":20,"projected_days_to_stockout":21,"backorder_days_avoided":17.0,"reason":"CRITICAL Run-Flat Tire Insert (RFI) for 16\u00d7 LAV25 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 5 ea (~110 kg) through the pre-surge window."},{"nsn":"2610-01-154-4539","name":"Drive Tire 16.00R20","platform_id":"MTVR","platform_name":"MTVR","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":5,"unit_weight_kg":65.0,"weight_kg_total":325.0,"unit_cost_usd":780,"cost_total_usd":3900,"must_arrive_by":"2026-07-09","risk_score":20.5,"category":"MEDIUM","reactive_days_to_stockout":20,"projected_days_to_stockout":21,"backorder_days_avoided":27.0,"reason":"CRITICAL Drive Tire 16.00R20 for 20\u00d7 MTVR at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 5 ea (~325 kg) through the pre-surge window."},{"nsn":"2530-01-197-3646","name":"Track Shoe Assembly (T-158)","platform_id":"M1A1","platform_name":"M1A1","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":4,"unit_weight_kg":24.0,"weight_kg_total":96.0,"unit_cost_usd":1850,"cost_total_usd":7400,"must_arrive_by":"2026-07-09","risk_score":20.3,"category":"MEDIUM","reactive_days_to_stockout":15,"projected_days_to_stockout":21,"backorder_days_avoided":23.0,"reason":"CRITICAL Track Shoe Assembly (T-158) for 14\u00d7 M1A1 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+15; next window is denial-prone. Push 4 ea (~96 kg) through the pre-surge window."},{"nsn":"4240-01-252-2501","name":"NBC Filter Element","platform_id":"M1A1","platform_name":"M1A1","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":5,"unit_weight_kg":2.5,"weight_kg_total":12.5,"unit_cost_usd":220,"cost_total_usd":1100,"must_arrive_by":"2026-07-09","risk_score":19.8,"category":"MEDIUM","reactive_days_to_stockout":20,"projected_days_to_stockout":21,"backorder_days_avoided":21.0,"reason":"NBC Filter Element for 14\u00d7 M1A1 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 5 ea (~12 kg) through the pre-surge window."},{"nsn":"2910-01-248-1814","name":"Fuel Injector Set","platform_id":"LAV25","platform_name":"LAV25","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":6,"unit_weight_kg":4.0,"weight_kg_total":24.0,"unit_cost_usd":1250,"cost_total_usd":7500,"must_arrive_by":"2026-07-09","risk_score":19.5,"category":"MEDIUM","reactive_days_to_stockout":15,"projected_days_to_stockout":21,"backorder_days_avoided":70.0,"reason":"Fuel Injector Set for 16\u00d7 LAV25 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+15; next window is denial-prone. Push 6 ea (~24 kg) through the pre-surge window."},{"nsn":"2530-01-805-6431","name":"Brake Caliper Assembly","platform_id":"JLTV","platform_name":"JLTV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":6,"unit_weight_kg":6.0,"weight_kg_total":36.0,"unit_cost_usd":540,"cost_total_usd":3240,"must_arrive_by":"2026-07-09","risk_score":16.5,"category":"MEDIUM","reactive_days_to_stockout":14,"projected_days_to_stockout":21,"backorder_days_avoided":78.0,"reason":"CRITICAL Brake Caliper Assembly for 30\u00d7 JLTV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+14; next window is denial-prone. Push 6 ea (~36 kg) through the pre-surge window."},{"nsn":"2530-01-361-6224","name":"Hydraulic Steering Pump","platform_id":"LAV25","platform_name":"LAV25","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":4,"unit_weight_kg":9.0,"weight_kg_total":36.0,"unit_cost_usd":1600,"cost_total_usd":6400,"must_arrive_by":"2026-07-09","risk_score":15.8,"category":"LOW","reactive_days_to_stockout":20,"projected_days_to_stockout":22,"backorder_days_avoided":23.0,"reason":"CRITICAL Hydraulic Steering Pump for 16\u00d7 LAV25 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 4 ea (~36 kg) through the pre-surge window."},{"nsn":"2930-01-375-6059","name":"Radiator Assembly","platform_id":"MTVR","platform_name":"MTVR","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":4,"unit_weight_kg":35.0,"weight_kg_total":140.0,"unit_cost_usd":1700,"cost_total_usd":6800,"must_arrive_by":"2026-07-09","risk_score":11.9,"category":"LOW","reactive_days_to_stockout":14,"projected_days_to_stockout":21,"backorder_days_avoided":65.0,"reason":"Radiator Assembly for 20\u00d7 MTVR at FOB Falcon (forward land base). Surge demand outruns forward stock by D+14; next window is denial-prone. Push 4 ea (~140 kg) through the pre-surge window."},{"nsn":"2510-01-337-1565","name":"Suspension Strut Assembly","platform_id":"ACV","platform_name":"ACV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":2,"unit_weight_kg":55.0,"weight_kg_total":110.0,"unit_cost_usd":3200,"cost_total_usd":6400,"must_arrive_by":"2026-07-09","risk_score":11.8,"category":"LOW","reactive_days_to_stockout":20,"projected_days_to_stockout":22,"backorder_days_avoided":13.0,"reason":"CRITICAL Suspension Strut Assembly for 12\u00d7 ACV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 2 ea (~110 kg) through the pre-surge window."},{"nsn":"1025-01-283-7239","name":"Breech Obturator Pad","platform_id":"M777","platform_name":"M777","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":1,"unit_weight_kg":3.0,"weight_kg_total":3.0,"unit_cost_usd":900,"cost_total_usd":900,"must_arrive_by":"2026-07-09","risk_score":11.5,"category":"LOW","reactive_days_to_stockout":21,"projected_days_to_stockout":21,"backorder_days_avoided":0.0,"reason":"CRITICAL Breech Obturator Pad for 6\u00d7 M777 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+21; next window is denial-prone. Push 1 ea (~3 kg) through the pre-surge window."},{"nsn":"2510-01-513-7287","name":"Shock Absorber, Heavy","platform_id":"JLTV","platform_name":"JLTV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":6,"unit_weight_kg":8.0,"weight_kg_total":48.0,"unit_cost_usd":320,"cost_total_usd":1920,"must_arrive_by":"2026-07-09","risk_score":11.1,"category":"LOW","reactive_days_to_stockout":15,"projected_days_to_stockout":21,"backorder_days_avoided":60.0,"reason":"Shock Absorber, Heavy for 30\u00d7 JLTV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+15; next window is denial-prone. Push 6 ea (~48 kg) through the pre-surge window."},{"nsn":"2530-01-402-6425","name":"Air Brake Compressor","platform_id":"MTVR","platform_name":"MTVR","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":3,"unit_weight_kg":18.0,"weight_kg_total":54.0,"unit_cost_usd":1100,"cost_total_usd":3300,"must_arrive_by":"2026-07-09","risk_score":9.5,"category":"LOW","reactive_days_to_stockout":20,"projected_days_to_stockout":21,"backorder_days_avoided":16.0,"reason":"CRITICAL Air Brake Compressor for 20\u00d7 MTVR at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 3 ea (~54 kg) through the pre-surge window."},{"nsn":"2520-01-565-6186","name":"Marine Drive Seal Kit","platform_id":"ACV","platform_name":"ACV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":2,"unit_weight_kg":12.0,"weight_kg_total":24.0,"unit_cost_usd":1900,"cost_total_usd":3800,"must_arrive_by":"2026-07-09","risk_score":8.1,"category":"LOW","reactive_days_to_stockout":22,"projected_days_to_stockout":22,"backorder_days_avoided":2.0,"reason":"CRITICAL Marine Drive Seal Kit for 12\u00d7 ACV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+22; next window is denial-prone. Push 2 ea (~24 kg) through the pre-surge window."},{"nsn":"2930-01-413-5720","name":"Cooling Fan Clutch","platform_id":"LAV25","platform_name":"LAV25","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":2,"unit_weight_kg":7.5,"weight_kg_total":15.0,"unit_cost_usd":540,"cost_total_usd":1080,"must_arrive_by":"2026-07-09","risk_score":6.4,"category":"LOW","reactive_days_to_stockout":21,"projected_days_to_stockout":21,"backorder_days_avoided":1.0,"reason":"Cooling Fan Clutch for 16\u00d7 LAV25 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+21; next window is denial-prone. Push 2 ea (~15 kg) through the pre-surge window."},{"nsn":"2520-01-804-1644","name":"Transfer Case Assembly","platform_id":"LAV25","platform_name":"LAV25","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":2,"unit_weight_kg":70.0,"weight_kg_total":140.0,"unit_cost_usd":8800,"cost_total_usd":17600,"must_arrive_by":"2026-07-09","risk_score":5.7,"category":"LOW","reactive_days_to_stockout":21,"projected_days_to_stockout":23,"backorder_days_avoided":6.0,"reason":"CRITICAL Transfer Case Assembly for 16\u00d7 LAV25 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+21; next window is denial-prone. Push 2 ea (~140 kg) through the pre-surge window."},{"nsn":"2520-01-892-4045","name":"Clutch Assembly","platform_id":"MTVR","platform_name":"MTVR","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":2,"unit_weight_kg":40.0,"weight_kg_total":80.0,"unit_cost_usd":2400,"cost_total_usd":4800,"must_arrive_by":"2026-07-09","risk_score":5.5,"category":"LOW","reactive_days_to_stockout":20,"projected_days_to_stockout":22,"backorder_days_avoided":15.0,"reason":"Clutch Assembly for 20\u00d7 MTVR at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 2 ea (~80 kg) through the pre-surge window."},{"nsn":"2920-01-555-8656","name":"Alternator (570A)","platform_id":"JLTV","platform_name":"JLTV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":3,"unit_weight_kg":11.0,"weight_kg_total":33.0,"unit_cost_usd":880,"cost_total_usd":2640,"must_arrive_by":"2026-07-09","risk_score":5.2,"category":"LOW","reactive_days_to_stockout":20,"projected_days_to_stockout":21,"backorder_days_avoided":11.0,"reason":"Alternator (570A) for 30\u00d7 JLTV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+20; next window is denial-prone. Push 3 ea (~33 kg) through the pre-surge window."},{"nsn":"4720-01-102-5167","name":"Hydraulic Hose Assembly","platform_id":"M777","platform_name":"M777","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":1,"unit_weight_kg":2.0,"weight_kg_total":2.0,"unit_cost_usd":180,"cost_total_usd":180,"must_arrive_by":"2026-07-09","risk_score":5.1,"category":"LOW","reactive_days_to_stockout":22,"projected_days_to_stockout":22,"backorder_days_avoided":1.0,"reason":"Hydraulic Hose Assembly for 6\u00d7 M777 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+22; next window is denial-prone. Push 1 ea (~2 kg) through the pre-surge window."},{"nsn":"2520-01-466-9254","name":"CV Driveshaft","platform_id":"ACV","platform_name":"ACV","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":2,"unit_weight_kg":28.0,"weight_kg_total":56.0,"unit_cost_usd":2100,"cost_total_usd":4200,"must_arrive_by":"2026-07-09","risk_score":5.0,"category":"LOW","reactive_days_to_stockout":21,"projected_days_to_stockout":23,"backorder_days_avoided":5.0,"reason":"CV Driveshaft for 12\u00d7 ACV at FOB Falcon (forward land base). Surge demand outruns forward stock by D+21; next window is denial-prone. Push 2 ea (~56 kg) through the pre-surge window."},{"nsn":"2530-01-927-1515","name":"Roadwheel/Arm Assembly","platform_id":"M1A1","platform_name":"M1A1","from_node":"CAMP_ANCHOR","to_node":"FOB_FALCON","to_node_name":"FOB Falcon (forward land base)","qty":1,"unit_weight_kg":38.0,"weight_kg_total":38.0,"unit_cost_usd":1400,"cost_total_usd":1400,"must_arrive_by":"2026-07-09","risk_score":3.4,"category":"LOW","reactive_days_to_stockout":22,"projected_days_to_stockout":22,"backorder_days_avoided":0.0,"reason":"Roadwheel/Arm Assembly for 14\u00d7 M1A1 at FOB Falcon (forward land base). Surge demand outruns forward stock by D+22; next window is denial-prone. Push 1 ea (~38 kg) through the pre-surge window."}]},"metrics":{"accuracy":{"method":"WAPE vs held-out simulated actuals (weekly aggregate)","readycast_wape_pct":5.9,"baseline_wape_pct":47.3,"wape_improvement_pct_pts":41.4,"spike_week_correct":true},"impact":{"nmc_asset_days_reactive":794.0,"nmc_asset_days_readycast":411.0,"nmc_asset_days_avoided":382.0,"nmc_reduction_pct":48.0,"magtf_min_availability_reactive_pct":64.0,"magtf_min_availability_readycast_pct":72.0,"stockout_lines_reactive":27,"stockout_lines_readycast":25,"stockout_lines_avoided":2},"availability_curves":{"reactive":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999,0.976,1.0,1.0,0.986,0.962,0.922,0.858,0.793,0.733,0.924,0.877,0.838,0.788,0.746,0.71,0.673,0.641,0.906,0.871,0.838,0.805,0.767,0.727,0.689,0.656,0.897,0.879,0.856,0.835,0.814,0.794,0.772,0.747,0.937,0.922,0.908,0.896,0.882,0.865,0.844,0.823,0.953,0.941,0.931,0.921],"readycast":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.975,0.902,0.831,1.0,0.98,0.948,0.892,0.843,0.8,0.756,0.717,0.987,0.962,0.935,0.901,0.862,0.816,0.771,0.733,0.971,0.956,0.939,0.923,0.904,0.883,0.857,0.832,0.993,0.987,0.975,0.963,0.949,0.934,0.919,0.902,0.985,0.983,0.982,0.978]}},"generated_at":"2026-06-29"};
+
+const STATUS = {
+  CRITICAL:{c:'var(--red)',  k:3}, HIGH:{c:'var(--amber)', k:2},
+  MEDIUM:{c:'#d7e36b',       k:1}, LOW:{c:'#3b5a82',       k:0},
+};
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs={}, parent=null) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e); return e;
+};
+
+function boot(data){
+  if(!data){ document.body.innerHTML =
+    '<p style="padding:40px;font-family:monospace">No data bundle found. '+
+    'Run <b>make demo</b> to generate outputs/dashboard_data.json.</p>'; return; }
+  window.RC = data;
+  renderHeader(data); renderMetrics(data); renderMap(data);
+  renderDemand(data); renderReadiness(data); renderHeat(data);
+  renderPrepo(data); initCopilot(data);
+}
+
+/* ---------- header + metrics ---------- */
+function renderHeader(d){
+  $('#mission-name').textContent = d.scenario.scenario_name;
+  $('#mission-sub').textContent =
+    d.scenario.total_assets + ' ASSETS · ' + d.scenario.n_platform_types +
+    ' PLATFORMS · ' + d.scenario.n_part_lines + ' PART LINES';
+  const dt = new Date(d.generated_at + 'T06:00:00Z');
+  const dd = String(dt.getUTCDate()).padStart(2,'0');
+  const mon = dt.toLocaleString('en-US',{month:'short',timeZone:'UTC'}).toUpperCase();
+  $('#dtg').textContent = dd+'0600Z '+mon+' '+dt.getUTCFullYear();
+}
+function renderMetrics(d){
+  const a=d.metrics.accuracy, im=d.metrics.impact, s=d.recommendations.summary;
+  const x = Math.round(a.baseline_wape_pct / a.readycast_wape_pct);
+  const cards = [
+    {cls:'good', k:'Forecast Accuracy', v:x+'×', note:'WAPE '+a.readycast_wape_pct+'% vs '+a.baseline_wape_pct+'% baseline'},
+    {cls:'good', k:'NMC Asset-Days Avoided', v:'−'+im.nmc_reduction_pct+'%', note:fmt(im.nmc_asset_days_reactive)+' → '+fmt(im.nmc_asset_days_readycast)+' grounded-days'},
+    {cls:'warn', k:'Min Fleet Availability', v:im.magtf_min_availability_reactive_pct+'<small>→'+im.magtf_min_availability_readycast_pct+'%</small>', note:'through the contested surge'},
+    {cls:'', k:'Forward Movement', v:s.total_lines+'<small> lines</small>', note:fmt(s.total_units)+' units · '+fmt(Math.round(s.total_weight_kg))+' kg · by '+s.must_arrive_by},
+  ];
+  $('#metrics').innerHTML = cards.map(c =>
+    `<div class="metric ${c.cls}"><div class="k eyebrow">${c.k}</div>`+
+    `<div class="v">${c.v}</div><div class="note">${c.note}</div></div>`).join('');
+}
+
+/* ---------- theater map (signature) ---------- */
+function renderMap(d){
+  const svg = $('#map'); svg.innerHTML='';
+  const W=1000,H=660, pad=90;
+  const lats=d.nodes.map(n=>n.lat), lons=d.nodes.map(n=>n.lon);
+  const laMin=Math.min(...lats),laMax=Math.max(...lats);
+  const loMin=Math.min(...lons),loMax=Math.max(...lons);
+  const X = lon => pad + (lon-loMin)/((loMax-loMin)||1)*(W-2*pad);
+  const Y = lat => pad + (1-(lat-laMin)/((laMax-laMin)||1))*(H-2*pad);
+
+  // sea region toward the main (sea base) corner — bottom-right here
+  const sea = el('path',{d:`M ${W} ${H*0.30} Q ${W*0.62} ${H*0.5} ${W*0.7} ${H} L ${W} ${H} Z`,
+    fill:'#0e2747','fill-opacity':.85, stroke:'#234d76','stroke-width':1},svg);
+  el('text',{x:W-30,y:H-26,fill:'#3f6b9c','font-family':'var(--font-display)','font-size':22,
+    'text-anchor':'end','letter-spacing':4,opacity:.7},svg).textContent='SEA / LITTORAL';
+
+  // map nodes -> risk status from readiness
+  const worstByNode = {};
+  d.readiness.by_platform_node.forEach(r=>{
+    const cur = worstByNode[r.node_id];
+    if(cur===undefined || r.min_availability<cur) worstByNode[r.node_id]=r.min_availability;
+  });
+  const statusColor = a => a===undefined? 'var(--green)' : a<0.35?'var(--red)':a<0.7?'var(--amber)':'var(--green)';
+
+  const recByNode = d.recommendations.by_node || {};
+  const pos = {}; d.nodes.forEach(n=> pos[n.node_id]={x:X(n.lon),y:Y(n.lat),n});
+
+  // separation pass: nudge nodes apart so labels never collide (geography is
+  // synthetic; legibility wins). Preserves relative bearing.
+  const arr=Object.values(pos), MIN=190;
+  for(let it=0; it<80; it++){
+    for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++){
+      const a=arr[i],b=arr[j]; let dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
+      if(dist<MIN){ const p=(MIN-dist)/2; dx/=dist; dy/=dist;
+        a.x-=dx*p; a.y-=dy*p; b.x+=dx*p; b.y+=dy*p; }
+    }
+  }
+  arr.forEach(p=>{ p.x=Math.max(pad,Math.min(W-pad,p.x)); p.y=Math.max(pad+6,Math.min(H-pad-26,p.y)); });
+
+  // supply routes: from each rec's from_node to to_node (dedupe)
+  const routes = {};
+  d.recommendations.recommendations.forEach(r=>{ routes[r.from_node+'>'+r.to_node]=r; });
+  Object.values(routes).forEach(r=>{
+    const a=pos[r.from_node], b=pos[r.to_node]; if(!a||!b) return;
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2 - 70;
+    const path=`M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+    el('path',{d:path,fill:'none',stroke:'var(--cyan)','stroke-width':2,'stroke-opacity':.28},svg);
+    const flow=el('path',{d:path,fill:'none',stroke:'var(--cyan)','stroke-width':2.4,
+      'stroke-dasharray':'2 12','stroke-linecap':'round'},svg);
+    flow.setAttribute('class','route-flow'); flow.style.animation='flow 1.1s linear infinite';
+    // arrowhead
+    const ang=Math.atan2(b.y-my,b.x-mx);
+    const ax=b.x-Math.cos(ang)*16, ay=b.y-Math.sin(ang)*16;
+    el('path',{d:`M ${b.x} ${b.y} L ${ax-Math.cos(ang-0.5)*0} ${ay}`,stroke:'none'},svg);
+    const a1=ang+Math.PI-0.4, a2=ang+Math.PI+0.4;
+    el('polygon',{points:`${b.x},${b.y} ${b.x+Math.cos(a1)*13},${b.y+Math.sin(a1)*13} ${b.x+Math.cos(a2)*13},${b.y+Math.sin(a2)*13}`,
+      fill:'var(--cyan)'},svg);
+    // route label (tonnage)
+    const bn=recByNode[r.to_node];
+    if(bn){ el('text',{x:mx,y:my-6,fill:'var(--cyan)','font-family':'var(--font-mono)','font-size':12,
+      'text-anchor':'middle'},svg).textContent= Math.round(bn.allocated_kg)+' kg · '+bn.lines+' lines'; }
+  });
+
+  // nodes
+  d.nodes.forEach(n=>{
+    const p=pos[n.node_id]; const av=worstByNode[n.node_id]; const col=statusColor(av);
+    const isMain = n.role==='main';
+    // status ring
+    const r0 = isMain? 26 : 22;
+    const ring=el('circle',{cx:p.x,cy:p.y,r:r0,fill:'none',stroke:col,'stroke-width':2.5},svg);
+    el('circle',{cx:p.x,cy:p.y,r:r0+9,fill:'none',stroke:col,'stroke-width':1,'stroke-opacity':.25},svg);
+    if(col==='var(--red)'){ ring.style.transformOrigin=`${p.x}px ${p.y}px`;
+      const halo=el('circle',{cx:p.x,cy:p.y,r:r0,fill:col,'fill-opacity':.18},svg);
+      halo.innerHTML=''; }
+    // node glyph: square for main (sea base), diamond for forward
+    if(isMain){ el('rect',{x:p.x-9,y:p.y-9,width:18,height:18,fill:col,'fill-opacity':.9,
+      transform:`rotate(0 ${p.x} ${p.y})`},svg); }
+    else { el('rect',{x:p.x-8,y:p.y-8,width:16,height:16,fill:col,'fill-opacity':.95,
+      transform:`rotate(45 ${p.x} ${p.y})`},svg); }
+    // connectivity tag
+    const connColor = n.connectivity==='GOOD'?'var(--green)':n.connectivity==='LIMITED'?'var(--amber)':'var(--red)';
+    el('text',{x:p.x,y:p.y-r0-16,fill:'var(--ink)','font-family':'var(--font-display)','font-size':15,
+      'text-anchor':'middle','letter-spacing':1.5,'font-weight':600},svg).textContent=n.node_id.replace('_',' ');
+    const sub=el('text',{x:p.x,y:p.y+r0+20,'text-anchor':'middle','font-family':'var(--font-mono)','font-size':11},svg);
+    sub.innerHTML=`<tspan fill="${connColor}">${n.connectivity}</tspan>`+
+      `<tspan fill="var(--ink-faint)"> · ${Math.round(n.link_uptime_pct*100)}% link</tspan>`;
+    if(av!==undefined){ el('text',{x:p.x,y:p.y+r0+34,'text-anchor':'middle','font-family':'var(--font-mono)',
+      'font-size':11,fill:col},svg).textContent='min avail '+Math.round(av*100)+'%'; }
+  });
+  // north arrow (top-right, clear of the forward-node cluster)
+  el('path',{d:`M 956 50 l 8 22 l -8 -7 l -8 7 z`,fill:'var(--ink-dim)'},svg);
+  el('text',{x:956,y:42,fill:'var(--ink-dim)','font-family':'var(--font-display)','font-size':13,
+    'text-anchor':'middle'},svg).textContent='N';
+}
+
+/* ---------- demand forecast chart ---------- */
+function renderDemand(d){
+  const svg=$('#chart-demand'); svg.innerHTML='';
+  const W=460,H=240, L=40,R=14,T=16,B=30;
+  const wk=d.aggregate.week_labels;
+  const mean=d.aggregate.weekly_mean, p90=d.aggregate.weekly_p90, base=d.aggregate.weekly_baseline;
+  const maxY=Math.max(...p90)*1.08; const n=wk.length;
+  const X=i=> L + i/(n-1)*(W-L-R);
+  const Yv=v=> H-B - v/maxY*(H-T-B);
+  // gridlines
+  for(let g=0; g<=3; g++){ const yy=T+(H-T-B)*g/3;
+    el('line',{x1:L,y1:yy,x2:W-R,y2:yy,stroke:'var(--line-soft)','stroke-width':1},svg); }
+  // P90 band area
+  let area=`M ${X(0)} ${Yv(p90[0])}`;
+  for(let i=1;i<n;i++) area+=` L ${X(i)} ${Yv(p90[i])}`;
+  area+=` L ${X(n-1)} ${Yv(0)} L ${X(0)} ${Yv(0)} Z`;
+  el('path',{d:area,fill:'var(--cyan)','fill-opacity':.10},svg);
+  // P90 line
+  line(svg,p90,X,Yv,'var(--cyan)',1,'3 3',.5);
+  // baseline (flat, muted)
+  line(svg,base,X,Yv,'var(--muted)',2,'5 4',1);
+  // mean (solid cyan)
+  line(svg,mean,X,Yv,'var(--cyan)',2.6,null,1);
+  // peak marker (use real argmax of mean)
+  let pk=0; mean.forEach((v,i)=>{ if(v>mean[pk]) pk=i; });
+  el('circle',{cx:X(pk),cy:Yv(mean[pk]),r:4,fill:'var(--cyan)',stroke:'#04222b','stroke-width':1.5},svg);
+  el('line',{x1:X(pk),y1:T,x2:X(pk),y2:H-B,stroke:'var(--amber)','stroke-width':1,'stroke-dasharray':'2 3','stroke-opacity':.6},svg);
+  el('text',{x:X(pk),y:T-2,fill:'var(--amber)','font-family':'var(--font-mono)','font-size':10,
+    'text-anchor':'middle'},svg).textContent='SPIKE '+wk[pk];
+  // x labels
+  wk.forEach((w,i)=>{ if(i%1===0) el('text',{x:X(i),y:H-12,fill:'var(--ink-faint)',
+    'font-family':'var(--font-mono)','font-size':10,'text-anchor':'middle'},svg).textContent=w; });
+  // y label
+  el('text',{x:L-6,y:Yv(maxY)+8,fill:'var(--ink-faint)','font-family':'var(--font-mono)','font-size':9,'text-anchor':'end'},svg).textContent=Math.round(maxY);
+  $('#demand-callout').innerHTML =
+    `Surge demand peaks at <b>+${d.aggregate.spike_vs_baseline_pct}%</b> over a moving-average baseline that never sees it coming. `+
+    `Solid = expected, dotted = P90 worst-case, dashed grey = baseline.`;
+}
+function line(svg,arr,X,Yv,color,w,dash,op){
+  let p=`M ${X(0)} ${Yv(arr[0])}`;
+  for(let i=1;i<arr.length;i++) p+=` L ${X(i)} ${Yv(arr[i])}`;
+  const a={d:p,fill:'none',stroke:color,'stroke-width':w,'stroke-opacity':op,'stroke-linejoin':'round','stroke-linecap':'round'};
+  if(dash) a['stroke-dasharray']=dash;
+  el('path',a,svg);
+}
+
+/* ---------- readiness projection ---------- */
+function renderReadiness(d){
+  const svg=$('#chart-ready'); svg.innerHTML='';
+  const W=460,H=240, L=40,R=14,T=16,B=26;
+  const re=d.metrics.availability_curves.reactive.map(v=>v*100);
+  const rc=d.metrics.availability_curves.readycast.map(v=>v*100);
+  const n=re.length; const minY=Math.min(...re,...rc)-6, maxY=100.5;
+  const X=i=> L + i/(n-1)*(W-L-R);
+  const Yv=v=> H-B - (v-minY)/(maxY-minY)*(H-T-B);
+  for(let g=0; g<=4; g++){ const val=minY+(maxY-minY)*g/4; const yy=Yv(val);
+    el('line',{x1:L,y1:yy,x2:W-R,y2:yy,stroke:'var(--line-soft)','stroke-width':1},svg);
+    el('text',{x:L-5,y:yy+3,fill:'var(--ink-faint)','font-family':'var(--font-mono)','font-size':9,'text-anchor':'end'},svg).textContent=Math.round(val)+'%'; }
+  // gap shading
+  let gap=`M ${X(0)} ${Yv(rc[0])}`;
+  for(let i=1;i<n;i++) gap+=` L ${X(i)} ${Yv(rc[i])}`;
+  for(let i=n-1;i>=0;i--) gap+=` L ${X(i)} ${Yv(re[i])}`;
+  gap+=' Z';
+  el('path',{d:gap,fill:'var(--green)','fill-opacity':.07},svg);
+  line(svg,re,X,Yv,'var(--muted)',2,'5 4',1);   // reactive
+  line(svg,rc,X,Yv,'var(--green)',2.6,null,1);   // readycast
+  // min markers
+  const reMin=Math.min(...re), rcMin=Math.min(...rc);
+  const reI=re.indexOf(reMin), rcI=rc.indexOf(rcMin);
+  el('circle',{cx:X(reI),cy:Yv(reMin),r:3.5,fill:'var(--muted)'},svg);
+  el('text',{x:X(reI),y:Yv(reMin)+16,fill:'var(--muted)','font-family':'var(--font-mono)','font-size':10,'text-anchor':'middle'},svg).textContent=Math.round(reMin)+'%';
+  el('circle',{cx:X(rcI),cy:Yv(rcMin),r:3.5,fill:'var(--green)'},svg);
+  el('text',{x:X(rcI),y:Yv(rcMin)-7,fill:'var(--green)','font-family':'var(--font-mono)','font-size':10,'text-anchor':'middle'},svg).textContent=Math.round(rcMin)+'%';
+  // legend
+  el('text',{x:W-R,y:T+4,fill:'var(--green)','font-family':'var(--font-mono)','font-size':10,'text-anchor':'end'},svg).textContent='● READYCAST';
+  el('text',{x:W-R,y:T+18,fill:'var(--muted)','font-family':'var(--font-mono)','font-size':10,'text-anchor':'end'},svg).textContent='● Reactive';
+
+  // worst platform bars
+  const bpn=[...d.readiness.by_platform_node].sort((a,b)=>a.min_availability-b.min_availability).slice(0,5);
+  $('#pbars').innerHTML = bpn.map(r=>{
+    const pc=Math.round(r.min_availability*100);
+    const col=pc<35?'var(--red)':pc<70?'var(--amber)':'var(--green)';
+    const nm=r.platform_name.replace(/ \(.*\)/,'').replace(/(Abrams|Tiltrotor|Tactical|Light Armored).*/,'').trim();
+    return `<div class="pbar"><span class="nm" title="${r.platform_name} @ ${r.node_id}">${nm}</span>`+
+      `<span class="track"><span class="fill" style="width:${pc}%;background:${col}"></span></span>`+
+      `<span class="pc" style="color:${col}">${pc}%</span></div>`;
+  }).join('');
+}
+
+/* ---------- risk heatmap ---------- */
+function renderHeat(d){
+  const risks=[...d.risk].sort((a,b)=>b.risk_score-a.risk_score);
+  $('#risk-hint').textContent = risks.length+' lines';
+  const counts={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+  risks.forEach(r=>counts[r.category]++);
+  const heat=$('#heat'); heat.innerHTML='';
+  risks.forEach(r=>{
+    const c=document.createElement('div'); c.className='cell';
+    c.style.background=STATUS[r.category].c;
+    c.style.opacity = r.category==='LOW'? .5 : (0.55 + 0.45*Math.min(1,r.risk_score/90));
+    c.dataset.t = `${r.name}||${r.platform_name}||${r.node_id}||${r.category}||${r.days_to_stockout}||${r.lead_time_days}`;
+    heat.appendChild(c);
+  });
+  $('#heat-legend').innerHTML = Object.keys(counts).map(k=>
+    `<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:${STATUS[k].c}"></i>${k} ${counts[k]}</span>`
+  ).join('');
+  // tooltip
+  const tip=$('#tip');
+  heat.addEventListener('mousemove',e=>{
+    const cell=e.target.closest('.cell'); if(!cell){tip.style.display='none';return;}
+    const [nm,pf,nd,cat,d2s,lt]=cell.dataset.t.split('||');
+    tip.innerHTML=`<div class="nm" style="color:${STATUS[cat].c}">${nm}</div>`+
+      `<div class="meta">${pf} · ${nd}</div>`+
+      `<div class="meta">${cat} · ${d2s==='null'?'no stockout':'stockout D+'+d2s} · lead ${lt}d</div>`;
+    tip.style.display='block'; tip.style.left=Math.min(e.clientX+14,innerWidth-250)+'px';
+    tip.style.top=(e.clientY+14)+'px';
+  });
+  heat.addEventListener('mouseleave',()=>tip.style.display='none');
+}
+
+/* ---------- pre-positioning table ---------- */
+function renderPrepo(d){
+  const recs=[...d.recommendations.recommendations].sort((a,b)=>b.risk_score-a.risk_score);
+  const show=recs.slice(0,12);
+  $('#prepo-rows').innerHTML = show.map(r=>`
+    <tr>
+      <td><span class="pill ${r.category}">${r.category}</span></td>
+      <td class="num">${r.qty}</td>
+      <td>${r.name}<br><span class="faint mono" style="font-size:11px">${r.nsn}</span></td>
+      <td>${r.platform_name.replace(/ \(.*\)/,'').replace(/(Abrams|Tiltrotor).*/,'').trim()}</td>
+      <td class="route">${r.from_node.replace('_',' ')} <b>→ ${r.to_node.replace('_',' ')}</b></td>
+      <td class="mono">${r.must_arrive_by}</td>
+      <td class="num" style="color:var(--green)">${Math.round(r.backorder_days_avoided)}</td>
+    </tr>`).join('');
+  const s=d.recommendations.summary;
+  $('#prepo-foot').innerHTML = `Showing top ${show.length} of ${s.total_lines} lines · `+
+    `total ${fmt(s.total_units)} units / ${fmt(Math.round(s.total_weight_kg))} kg / $${fmt(s.total_cost_usd)} · `+
+    `<b style="color:var(--green)">${fmt(Math.round(s.backorder_days_avoided))} backorder-days avoided</b> · all must arrive by ${s.must_arrive_by}.`;
+  $('#prepo-hint').textContent = `route via last open window before denial spikes to 45%`;
+}
+
+/* ---------- co-pilot (grounded; local responder + optional live API) ---------- */
+function initCopilot(d){
+  const chat=$('#chat'), input=$('#cp-input'), send=$('#cp-send'), chips=$('#chips');
+  const apiBase = window.READYCAST_API || null;
+  if(apiBase) $('#cp-mode').textContent='LIVE'; 
+  const suggestions = [
+    'Which platforms are most at risk?',
+    'What should I pre-position to FOB Falcon?',
+    'Why is the M1A1 at risk?',
+    "What's the mission impact of acting now?",
+  ];
+  chips.innerHTML = suggestions.map(s=>`<span class="chip">${s}</span>`).join('');
+  chips.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ input.value=c.textContent; ask(); });
+
+  addMsg('a','system',
+    'READYCAST Co-Pilot online. I forecast parts demand and recommend pre-positioning, grounded in the current operating picture. Ask about risk, a platform, or what to push forward.');
+
+  function addMsg(role,src,text){
+    const m=document.createElement('div'); m.className='msg '+role;
+    if(role==='a') m.innerHTML=`<span class="src">${src}</span>`+text;
+    else m.textContent=text;
+    chat.appendChild(m); chat.scrollTop=chat.scrollHeight; return m;
+  }
+  async function ask(){
+    const q=input.value.trim(); if(!q) return; input.value='';
+    addMsg('u','',q);
+    if(apiBase){
+      const thinking=addMsg('a','co-pilot','…');
+      try{
+        const res=await fetch(apiBase.replace(/\/$/,'')+'/copilot',{method:'POST',
+          headers:{'content-type':'application/json'},body:JSON.stringify({question:q})});
+        const j=await res.json();
+        thinking.innerHTML=`<span class="src">co-pilot · ${j.source||'bedrock'}</span>`+esc(j.answer);
+      }catch(err){ thinking.innerHTML=`<span class="src">co-pilot · local</span>`+esc(localAnswer(q,d)); }
+    } else {
+      addMsg('a','co-pilot · local',esc(localAnswer(q,d)));
+    }
+  }
+  send.onclick=ask; input.addEventListener('keydown',e=>{ if(e.key==='Enter') ask(); });
+}
+function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+/* JS mirror of the Python deterministic responder — keeps the demo grounded & offline */
+function localAnswer(q,d){
+  const ql=q.toLowerCase();
+  const risks=d.risk, recs=d.recommendations, agg=d.aggregate, im=d.metrics.impact;
+  const plat = mentionedPlatform(ql,d), node = mentionedNode(ql);
+  let pk=0; agg.weekly_mean.forEach((v,i)=>{ if(v>agg.weekly_mean[pk]) pk=i; });
+
+  if(/pre-?position|preposition|stage|send forward|what should i|what do i move|recommend/.test(ql)){
+    let top=recs.recommendations;
+    if(node) top=top.filter(r=>r.to_node.toLowerCase().includes(node));
+    if(plat) top=top.filter(r=>r.platform_name.toLowerCase().includes(plat));
+    top=(top.length?top:recs.recommendations).slice(0,5);
+    const head=`Pre-position ${recs.summary.total_units} units across ${recs.summary.total_lines} lines, arriving by ${recs.summary.must_arrive_by}. Top priorities:`;
+    return head+'\n'+top.map(r=>`  • ${r.qty}× ${r.name} → ${r.to_node.replace('_',' ')} (${r.platform_name.replace(/ \(.*\)/,'')}, ${r.category}, by ${r.must_arrive_by})`).join('\n');
+  }
+  if(/\bwhy\b/.test(ql) && plat){
+    const hits=risks.filter(r=>r.platform_name.toLowerCase().includes(plat)).slice(0,3);
+    if(hits.length) return `${hits[0].platform_name.replace(/ \(.*\)/,'')} is at risk because:\n`+
+      hits.map(r=>`  • ${r.name} (${r.nsn}) at ${r.node_id}: ${r.days_to_stockout!=null?'stockout in '+r.days_to_stockout+' days':'tight margin'}, ${r.lead_time_days}-day lead, peak backorder ${Math.round(r.peak_backorder)}. The op-tempo surge accelerates wear faster than past consumption shows.`).join('\n');
+  }
+  if(/risk|at risk|which platform|worst|vulnerable|exposed|danger/.test(ql)){
+    let pool=risks.filter(r=>r.category==='CRITICAL'||r.category==='HIGH');
+    if(plat) pool=risks.filter(r=>r.platform_name.toLowerCase().includes(plat));
+    pool=(pool.length?pool:risks).slice(0,6);
+    return 'Highest-risk part / platform combinations:\n'+pool.map(r=>`  • [${r.category}] ${r.platform_name.replace(/ \(.*\)/,'')} / ${r.name} at ${r.node_id}: ${r.days_to_stockout!=null?r.days_to_stockout+'d to stockout':'watch'}, lead ${r.lead_time_days}d`).join('\n');
+  }
+  if(/spike|when|surge|peak|demand/.test(ql)){
+    return `Demand peaks in ${agg.week_labels[pk]} — about +${agg.spike_vs_baseline_pct}% over a moving-average baseline, driven by the decisive-action surge. That's the window to already have parts forward.`;
+  }
+  if(/availab|readiness|nmc|mission capable|impact|benefit/.test(ql)){
+    return `Reactive resupply lets the MAGTF fall to ${im.magtf_min_availability_reactive_pct}% min availability (${im.nmc_asset_days_reactive} NMC asset-days). READYCAST pre-positioning holds it at ${im.magtf_min_availability_readycast_pct}% (${im.nmc_asset_days_readycast} NMC asset-days) — ${im.nmc_reduction_pct}% fewer.`;
+  }
+  const crit=risks.filter(r=>r.category==='CRITICAL').length, high=risks.filter(r=>r.category==='HIGH').length;
+  return `Situation: demand peaks in ${agg.week_labels[pk]} (+${agg.spike_vs_baseline_pct}%). ${crit} critical and ${high} high-risk part lines. Recommended response: pre-position ${recs.summary.total_units} units by ${recs.summary.must_arrive_by} to cut projected NMC asset-days by ${im.nmc_reduction_pct}%. Ask about a specific platform, node, or what to pre-position.`;
+}
+function mentionedPlatform(ql,d){
+  const names=new Set(); d.risk.forEach(r=>names.add(r.platform_name.toLowerCase()));
+  const ids=new Set(); d.risk.forEach(r=>ids.add(r.platform_id.toLowerCase()));
+  for(const id of ids){ if(ql.includes(id)) return id; }
+  for(const nm of names){ const first=nm.split(' ')[0]; if(first.length>2 && ql.includes(first)) return first; }
+  return null;
+}
+function mentionedNode(ql){
+  if(ql.includes('falcon')) return 'falcon';
+  if(ql.includes('talon')) return 'talon';
+  if(ql.includes('anchor')) return 'anchor';
+  return null;
+}
+
+/* ---------- start ---------- */
+if(DATA){ boot(DATA); }
+else {
+  fetch('../outputs/dashboard_data.json').then(r=>r.json()).then(boot)
+    .catch(()=>fetch('outputs/dashboard_data.json').then(r=>r.json()).then(boot).catch(()=>boot(null)));
+}
+</script>
+</body>
+</html>

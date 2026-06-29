@@ -1,0 +1,33 @@
+[
+  {
+    "unit_id": "GCE",
+    "name": "Ground Combat Element (BLT)",
+    "node_id": "FOB_FALCON",
+    "platforms": [
+      "M1A1",
+      "LAV25",
+      "ACV",
+      "JLTV",
+      "MTVR",
+      "M777"
+    ]
+  },
+  {
+    "unit_id": "ACE_FWD",
+    "name": "Aviation Combat Element (fwd det)",
+    "node_id": "FARP_TALON",
+    "platforms": [
+      "AH1Z",
+      "UH1Y"
+    ]
+  },
+  {
+    "unit_id": "ACE_MAIN",
+    "name": "Aviation Combat Element (main)",
+    "node_id": "CAMP_ANCHOR",
+    "platforms": [
+      "MV22",
+      "CH53E"
+    ]
+  }
+]

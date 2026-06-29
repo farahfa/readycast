@@ -1,0 +1,4 @@
+# READYCAST — edge node (Greengrass). Minimal footprint: engine only.
+# Sync uses the Python stdlib (urllib); no extra deps required.
+numpy>=1.26
+pandas>=2.0

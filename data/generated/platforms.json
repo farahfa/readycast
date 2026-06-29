@@ -1,0 +1,692 @@
+[
+  {
+    "platform_id": "M1A1",
+    "name": "M1A1 Abrams Main Battle Tank",
+    "domain": "ground",
+    "fleet": 14,
+    "nominal_hours_per_day": 6.0,
+    "parts": [
+      {
+        "nsn": "2530-01-197-3646",
+        "name": "Track Shoe Assembly (T-158)",
+        "fsc": "2530",
+        "weibull_k": 2.6,
+        "weibull_lambda_hours": 520,
+        "critical": true,
+        "unit_cost_usd": 1850,
+        "weight_kg": 24.0,
+        "lead_time_days": 21,
+        "mtbf_hours": 461.9
+      },
+      {
+        "nsn": "2940-01-454-1578",
+        "name": "Engine Air Filter (V-pack)",
+        "fsc": "2940",
+        "weibull_k": 1.8,
+        "weibull_lambda_hours": 140,
+        "critical": true,
+        "unit_cost_usd": 480,
+        "weight_kg": 6.0,
+        "lead_time_days": 9,
+        "mtbf_hours": 124.5
+      },
+      {
+        "nsn": "2520-01-332-9532",
+        "name": "Final Drive Assembly",
+        "fsc": "2520",
+        "weibull_k": 2.9,
+        "weibull_lambda_hours": 1600,
+        "critical": true,
+        "unit_cost_usd": 22000,
+        "weight_kg": 180.0,
+        "lead_time_days": 35,
+        "mtbf_hours": 1426.7
+      },
+      {
+        "nsn": "2835-01-384-9605",
+        "name": "Gas Turbine Recuperator Core",
+        "fsc": "2835",
+        "weibull_k": 3.1,
+        "weibull_lambda_hours": 2100,
+        "critical": true,
+        "unit_cost_usd": 41000,
+        "weight_kg": 95.0,
+        "lead_time_days": 60,
+        "mtbf_hours": 1878.0
+      },
+      {
+        "nsn": "2530-01-927-1515",
+        "name": "Roadwheel/Arm Assembly",
+        "fsc": "2530",
+        "weibull_k": 2.2,
+        "weibull_lambda_hours": 900,
+        "critical": false,
+        "unit_cost_usd": 1400,
+        "weight_kg": 38.0,
+        "lead_time_days": 18,
+        "mtbf_hours": 797.1
+      },
+      {
+        "nsn": "4240-01-252-2501",
+        "name": "NBC Filter Element",
+        "fsc": "4240",
+        "weibull_k": 1.6,
+        "weibull_lambda_hours": 300,
+        "critical": false,
+        "unit_cost_usd": 220,
+        "weight_kg": 2.5,
+        "lead_time_days": 14,
+        "mtbf_hours": 269.0
+      }
+    ]
+  },
+  {
+    "platform_id": "LAV25",
+    "name": "LAV-25 Light Armored Vehicle",
+    "domain": "ground",
+    "fleet": 16,
+    "nominal_hours_per_day": 7.0,
+    "parts": [
+      {
+        "nsn": "2610-01-760-9593",
+        "name": "Run-Flat Tire Insert (RFI)",
+        "fsc": "2610",
+        "weibull_k": 2.1,
+        "weibull_lambda_hours": 480,
+        "critical": true,
+        "unit_cost_usd": 950,
+        "weight_kg": 22.0,
+        "lead_time_days": 16,
+        "mtbf_hours": 425.1
+      },
+      {
+        "nsn": "2520-01-804-1644",
+        "name": "Transfer Case Assembly",
+        "fsc": "2520",
+        "weibull_k": 2.7,
+        "weibull_lambda_hours": 1500,
+        "critical": true,
+        "unit_cost_usd": 8800,
+        "weight_kg": 70.0,
+        "lead_time_days": 30,
+        "mtbf_hours": 1333.9
+      },
+      {
+        "nsn": "2530-01-361-6224",
+        "name": "Hydraulic Steering Pump",
+        "fsc": "2530",
+        "weibull_k": 2.0,
+        "weibull_lambda_hours": 700,
+        "critical": true,
+        "unit_cost_usd": 1600,
+        "weight_kg": 9.0,
+        "lead_time_days": 18,
+        "mtbf_hours": 620.4
+      },
+      {
+        "nsn": "2910-01-248-1814",
+        "name": "Fuel Injector Set",
+        "fsc": "2910",
+        "weibull_k": 1.9,
+        "weibull_lambda_hours": 600,
+        "critical": false,
+        "unit_cost_usd": 1250,
+        "weight_kg": 4.0,
+        "lead_time_days": 21,
+        "mtbf_hours": 532.4
+      },
+      {
+        "nsn": "2930-01-413-5720",
+        "name": "Cooling Fan Clutch",
+        "fsc": "2930",
+        "weibull_k": 2.3,
+        "weibull_lambda_hours": 850,
+        "critical": false,
+        "unit_cost_usd": 540,
+        "weight_kg": 7.5,
+        "lead_time_days": 14,
+        "mtbf_hours": 753.0
+      }
+    ]
+  },
+  {
+    "platform_id": "ACV",
+    "name": "Amphibious Combat Vehicle (ACV 1.1)",
+    "domain": "ground",
+    "fleet": 12,
+    "nominal_hours_per_day": 6.5,
+    "parts": [
+      {
+        "nsn": "2520-01-565-6186",
+        "name": "Marine Drive Seal Kit",
+        "fsc": "2520",
+        "weibull_k": 2.4,
+        "weibull_lambda_hours": 600,
+        "critical": true,
+        "unit_cost_usd": 1900,
+        "weight_kg": 12.0,
+        "lead_time_days": 28,
+        "mtbf_hours": 531.9
+      },
+      {
+        "nsn": "2510-01-337-1565",
+        "name": "Suspension Strut Assembly",
+        "fsc": "2510",
+        "weibull_k": 2.5,
+        "weibull_lambda_hours": 900,
+        "critical": true,
+        "unit_cost_usd": 3200,
+        "weight_kg": 55.0,
+        "lead_time_days": 25,
+        "mtbf_hours": 798.5
+      },
+      {
+        "nsn": "4320-01-669-8796",
+        "name": "Bilge Pump Assembly",
+        "fsc": "4320",
+        "weibull_k": 1.7,
+        "weibull_lambda_hours": 400,
+        "critical": false,
+        "unit_cost_usd": 760,
+        "weight_kg": 9.0,
+        "lead_time_days": 14,
+        "mtbf_hours": 356.9
+      },
+      {
+        "nsn": "2940-01-948-2887",
+        "name": "Engine Air Filter",
+        "fsc": "2940",
+        "weibull_k": 1.8,
+        "weibull_lambda_hours": 150,
+        "critical": true,
+        "unit_cost_usd": 410,
+        "weight_kg": 5.5,
+        "lead_time_days": 9,
+        "mtbf_hours": 133.4
+      },
+      {
+        "nsn": "2520-01-466-9254",
+        "name": "CV Driveshaft",
+        "fsc": "2520",
+        "weibull_k": 2.8,
+        "weibull_lambda_hours": 1300,
+        "critical": false,
+        "unit_cost_usd": 2100,
+        "weight_kg": 28.0,
+        "lead_time_days": 22,
+        "mtbf_hours": 1157.6
+      }
+    ]
+  },
+  {
+    "platform_id": "JLTV",
+    "name": "Joint Light Tactical Vehicle",
+    "domain": "ground",
+    "fleet": 30,
+    "nominal_hours_per_day": 5.0,
+    "parts": [
+      {
+        "nsn": "2610-01-693-2629",
+        "name": "Tire, Off-Road 395/85R20",
+        "fsc": "2610",
+        "weibull_k": 2.0,
+        "weibull_lambda_hours": 420,
+        "critical": true,
+        "unit_cost_usd": 620,
+        "weight_kg": 38.0,
+        "lead_time_days": 12,
+        "mtbf_hours": 372.2
+      },
+      {
+        "nsn": "2530-01-805-6431",
+        "name": "Brake Caliper Assembly",
+        "fsc": "2530",
+        "weibull_k": 2.3,
+        "weibull_lambda_hours": 800,
+        "critical": true,
+        "unit_cost_usd": 540,
+        "weight_kg": 6.0,
+        "lead_time_days": 14,
+        "mtbf_hours": 708.7
+      },
+      {
+        "nsn": "2920-01-555-8656",
+        "name": "Alternator (570A)",
+        "fsc": "2920",
+        "weibull_k": 2.1,
+        "weibull_lambda_hours": 950,
+        "critical": false,
+        "unit_cost_usd": 880,
+        "weight_kg": 11.0,
+        "lead_time_days": 16,
+        "mtbf_hours": 841.4
+      },
+      {
+        "nsn": "2940-01-658-1226",
+        "name": "Engine Oil Filter",
+        "fsc": "2940",
+        "weibull_k": 1.5,
+        "weibull_lambda_hours": 120,
+        "critical": false,
+        "unit_cost_usd": 45,
+        "weight_kg": 1.2,
+        "lead_time_days": 7,
+        "mtbf_hours": 108.3
+      },
+      {
+        "nsn": "2510-01-513-7287",
+        "name": "Shock Absorber, Heavy",
+        "fsc": "2510",
+        "weibull_k": 2.4,
+        "weibull_lambda_hours": 700,
+        "critical": false,
+        "unit_cost_usd": 320,
+        "weight_kg": 8.0,
+        "lead_time_days": 12,
+        "mtbf_hours": 620.5
+      }
+    ]
+  },
+  {
+    "platform_id": "MTVR",
+    "name": "MTVR 7-Ton Tactical Truck",
+    "domain": "ground",
+    "fleet": 20,
+    "nominal_hours_per_day": 5.5,
+    "parts": [
+      {
+        "nsn": "2610-01-154-4539",
+        "name": "Drive Tire 16.00R20",
+        "fsc": "2610",
+        "weibull_k": 2.0,
+        "weibull_lambda_hours": 450,
+        "critical": true,
+        "unit_cost_usd": 780,
+        "weight_kg": 65.0,
+        "lead_time_days": 14,
+        "mtbf_hours": 398.8
+      },
+      {
+        "nsn": "2530-01-402-6425",
+        "name": "Air Brake Compressor",
+        "fsc": "2530",
+        "weibull_k": 2.2,
+        "weibull_lambda_hours": 900,
+        "critical": true,
+        "unit_cost_usd": 1100,
+        "weight_kg": 18.0,
+        "lead_time_days": 18,
+        "mtbf_hours": 797.1
+      },
+      {
+        "nsn": "2910-01-866-9728",
+        "name": "Fuel/Water Separator",
+        "fsc": "2910",
+        "weibull_k": 1.6,
+        "weibull_lambda_hours": 200,
+        "critical": false,
+        "unit_cost_usd": 95,
+        "weight_kg": 1.5,
+        "lead_time_days": 9,
+        "mtbf_hours": 179.3
+      },
+      {
+        "nsn": "2520-01-892-4045",
+        "name": "Clutch Assembly",
+        "fsc": "2520",
+        "weibull_k": 2.7,
+        "weibull_lambda_hours": 1300,
+        "critical": false,
+        "unit_cost_usd": 2400,
+        "weight_kg": 40.0,
+        "lead_time_days": 24,
+        "mtbf_hours": 1156.1
+      },
+      {
+        "nsn": "2930-01-375-6059",
+        "name": "Radiator Assembly",
+        "fsc": "2930",
+        "weibull_k": 2.4,
+        "weibull_lambda_hours": 1100,
+        "critical": false,
+        "unit_cost_usd": 1700,
+        "weight_kg": 35.0,
+        "lead_time_days": 20,
+        "mtbf_hours": 975.1
+      }
+    ]
+  },
+  {
+    "platform_id": "M777",
+    "name": "M777A2 155mm Lightweight Howitzer",
+    "domain": "ground",
+    "fleet": 6,
+    "nominal_hours_per_day": 4.0,
+    "parts": [
+      {
+        "nsn": "1025-01-383-4059",
+        "name": "Recoil Buffer Seal Kit",
+        "fsc": "1025",
+        "weibull_k": 2.5,
+        "weibull_lambda_hours": 500,
+        "critical": true,
+        "unit_cost_usd": 1300,
+        "weight_kg": 8.0,
+        "lead_time_days": 25,
+        "mtbf_hours": 443.6
+      },
+      {
+        "nsn": "1025-01-283-7239",
+        "name": "Breech Obturator Pad",
+        "fsc": "1025",
+        "weibull_k": 2.2,
+        "weibull_lambda_hours": 350,
+        "critical": true,
+        "unit_cost_usd": 900,
+        "weight_kg": 3.0,
+        "lead_time_days": 21,
+        "mtbf_hours": 310.0
+      },
+      {
+        "nsn": "1025-01-038-5168",
+        "name": "Elevation Actuator",
+        "fsc": "1025",
+        "weibull_k": 2.6,
+        "weibull_lambda_hours": 800,
+        "critical": false,
+        "unit_cost_usd": 4200,
+        "weight_kg": 22.0,
+        "lead_time_days": 30,
+        "mtbf_hours": 710.6
+      },
+      {
+        "nsn": "4720-01-102-5167",
+        "name": "Hydraulic Hose Assembly",
+        "fsc": "4720",
+        "weibull_k": 1.9,
+        "weibull_lambda_hours": 400,
+        "critical": false,
+        "unit_cost_usd": 180,
+        "weight_kg": 2.0,
+        "lead_time_days": 12,
+        "mtbf_hours": 354.9
+      }
+    ]
+  },
+  {
+    "platform_id": "AH1Z",
+    "name": "AH-1Z Viper Attack Helicopter",
+    "domain": "air",
+    "fleet": 4,
+    "nominal_hours_per_day": 2.4,
+    "parts": [
+      {
+        "nsn": "1615-01-247-2956",
+        "name": "Main Rotor Blade (composite)",
+        "fsc": "1615",
+        "weibull_k": 3.0,
+        "weibull_lambda_hours": 1400,
+        "critical": true,
+        "unit_cost_usd": 165000,
+        "weight_kg": 110.0,
+        "lead_time_days": 75,
+        "mtbf_hours": 1250.2
+      },
+      {
+        "nsn": "2840-01-938-7814",
+        "name": "T700 Engine HMU",
+        "fsc": "2840",
+        "weibull_k": 2.8,
+        "weibull_lambda_hours": 900,
+        "critical": true,
+        "unit_cost_usd": 58000,
+        "weight_kg": 14.0,
+        "lead_time_days": 60,
+        "mtbf_hours": 801.4
+      },
+      {
+        "nsn": "1615-01-262-4955",
+        "name": "Tail Rotor Gearbox",
+        "fsc": "1615",
+        "weibull_k": 2.9,
+        "weibull_lambda_hours": 1100,
+        "critical": true,
+        "unit_cost_usd": 72000,
+        "weight_kg": 40.0,
+        "lead_time_days": 65,
+        "mtbf_hours": 980.9
+      },
+      {
+        "nsn": "1650-01-905-7059",
+        "name": "Hydraulic Servo Actuator",
+        "fsc": "1650",
+        "weibull_k": 2.2,
+        "weibull_lambda_hours": 600,
+        "critical": true,
+        "unit_cost_usd": 21000,
+        "weight_kg": 9.0,
+        "lead_time_days": 40,
+        "mtbf_hours": 531.4
+      },
+      {
+        "nsn": "2840-01-923-0596",
+        "name": "Engine Inlet Particle Filter",
+        "fsc": "2840",
+        "weibull_k": 1.7,
+        "weibull_lambda_hours": 180,
+        "critical": true,
+        "unit_cost_usd": 3400,
+        "weight_kg": 6.0,
+        "lead_time_days": 21,
+        "mtbf_hours": 160.6
+      },
+      {
+        "nsn": "1660-01-178-5086",
+        "name": "Avionics Cooling Fan",
+        "fsc": "1660",
+        "weibull_k": 1.8,
+        "weibull_lambda_hours": 700,
+        "critical": false,
+        "unit_cost_usd": 1900,
+        "weight_kg": 3.0,
+        "lead_time_days": 18,
+        "mtbf_hours": 622.5
+      }
+    ]
+  },
+  {
+    "platform_id": "MV22",
+    "name": "MV-22B Osprey Tiltrotor",
+    "domain": "air",
+    "fleet": 6,
+    "nominal_hours_per_day": 2.8,
+    "parts": [
+      {
+        "nsn": "1615-01-301-4212",
+        "name": "Proprotor Blade Assembly",
+        "fsc": "1615",
+        "weibull_k": 3.1,
+        "weibull_lambda_hours": 1500,
+        "critical": true,
+        "unit_cost_usd": 210000,
+        "weight_kg": 95.0,
+        "lead_time_days": 80,
+        "mtbf_hours": 1341.5
+      },
+      {
+        "nsn": "1680-01-879-5368",
+        "name": "Nacelle Conversion Actuator",
+        "fsc": "1680",
+        "weibull_k": 2.7,
+        "weibull_lambda_hours": 850,
+        "critical": true,
+        "unit_cost_usd": 96000,
+        "weight_kg": 33.0,
+        "lead_time_days": 70,
+        "mtbf_hours": 755.9
+      },
+      {
+        "nsn": "2840-01-306-7904",
+        "name": "Engine Air Particle Separator",
+        "fsc": "2840",
+        "weibull_k": 1.7,
+        "weibull_lambda_hours": 170,
+        "critical": true,
+        "unit_cost_usd": 4100,
+        "weight_kg": 8.0,
+        "lead_time_days": 21,
+        "mtbf_hours": 151.7
+      },
+      {
+        "nsn": "1615-01-383-6032",
+        "name": "Prop-Rotor Gearbox Module",
+        "fsc": "1615",
+        "weibull_k": 2.9,
+        "weibull_lambda_hours": 1200,
+        "critical": true,
+        "unit_cost_usd": 145000,
+        "weight_kg": 130.0,
+        "lead_time_days": 90,
+        "mtbf_hours": 1070.0
+      },
+      {
+        "nsn": "1615-01-497-5938",
+        "name": "Swashplate Bearing Set",
+        "fsc": "1615",
+        "weibull_k": 2.5,
+        "weibull_lambda_hours": 700,
+        "critical": true,
+        "unit_cost_usd": 28000,
+        "weight_kg": 5.0,
+        "lead_time_days": 45,
+        "mtbf_hours": 621.1
+      }
+    ]
+  },
+  {
+    "platform_id": "CH53E",
+    "name": "CH-53E Super Stallion",
+    "domain": "air",
+    "fleet": 4,
+    "nominal_hours_per_day": 2.6,
+    "parts": [
+      {
+        "nsn": "1615-01-442-2506",
+        "name": "Main Rotor Damper",
+        "fsc": "1615",
+        "weibull_k": 2.6,
+        "weibull_lambda_hours": 800,
+        "critical": true,
+        "unit_cost_usd": 34000,
+        "weight_kg": 18.0,
+        "lead_time_days": 55,
+        "mtbf_hours": 710.6
+      },
+      {
+        "nsn": "2840-01-453-6615",
+        "name": "T64 Engine Fuel Control",
+        "fsc": "2840",
+        "weibull_k": 2.8,
+        "weibull_lambda_hours": 950,
+        "critical": true,
+        "unit_cost_usd": 67000,
+        "weight_kg": 12.0,
+        "lead_time_days": 60,
+        "mtbf_hours": 845.9
+      },
+      {
+        "nsn": "1615-01-423-6509",
+        "name": "Tail Rotor Pitch Link",
+        "fsc": "1615",
+        "weibull_k": 2.7,
+        "weibull_lambda_hours": 900,
+        "critical": true,
+        "unit_cost_usd": 15000,
+        "weight_kg": 4.0,
+        "lead_time_days": 40,
+        "mtbf_hours": 800.4
+      },
+      {
+        "nsn": "1615-01-382-9505",
+        "name": "Main Gearbox Oil Pump",
+        "fsc": "1615",
+        "weibull_k": 2.9,
+        "weibull_lambda_hours": 1100,
+        "critical": true,
+        "unit_cost_usd": 88000,
+        "weight_kg": 22.0,
+        "lead_time_days": 75,
+        "mtbf_hours": 980.9
+      },
+      {
+        "nsn": "2840-01-509-0912",
+        "name": "Engine Inlet Filter Barrier",
+        "fsc": "2840",
+        "weibull_k": 1.6,
+        "weibull_lambda_hours": 160,
+        "critical": true,
+        "unit_cost_usd": 3800,
+        "weight_kg": 7.0,
+        "lead_time_days": 21,
+        "mtbf_hours": 143.5
+      }
+    ]
+  },
+  {
+    "platform_id": "UH1Y",
+    "name": "UH-1Y Venom Utility Helicopter",
+    "domain": "air",
+    "fleet": 3,
+    "nominal_hours_per_day": 2.5,
+    "parts": [
+      {
+        "nsn": "1615-01-957-2357",
+        "name": "Main Rotor Blade",
+        "fsc": "1615",
+        "weibull_k": 3.0,
+        "weibull_lambda_hours": 1300,
+        "critical": true,
+        "unit_cost_usd": 120000,
+        "weight_kg": 90.0,
+        "lead_time_days": 70,
+        "mtbf_hours": 1160.9
+      },
+      {
+        "nsn": "2840-01-703-9631",
+        "name": "T700 Engine Module",
+        "fsc": "2840",
+        "weibull_k": 2.8,
+        "weibull_lambda_hours": 920,
+        "critical": true,
+        "unit_cost_usd": 61000,
+        "weight_kg": 30.0,
+        "lead_time_days": 60,
+        "mtbf_hours": 819.2
+      },
+      {
+        "nsn": "1650-01-171-8904",
+        "name": "Hydraulic Pump",
+        "fsc": "1650",
+        "weibull_k": 2.2,
+        "weibull_lambda_hours": 650,
+        "critical": true,
+        "unit_cost_usd": 18000,
+        "weight_kg": 8.0,
+        "lead_time_days": 35,
+        "mtbf_hours": 575.7
+      },
+      {
+        "nsn": "2840-01-496-2669",
+        "name": "Particle Separator Filter",
+        "fsc": "2840",
+        "weibull_k": 1.7,
+        "weibull_lambda_hours": 175,
+        "critical": true,
+        "unit_cost_usd": 3200,
+        "weight_kg": 6.0,
+        "lead_time_days": 21,
+        "mtbf_hours": 156.1
+      }
+    ]
+  }
+]
